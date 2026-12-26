@@ -67,7 +67,12 @@ function sanitizeImageUrl(url, category) {
     const fallback = getImageFallback(category);
     if (typeof url !== 'string' || !url.trim()) return fallback;
     try {
-        const parsed = new URL(url.trim(), window.location.href);
+        const trimmed = url.trim();
+        const isRelAsset = trimmed.startsWith('./');
+        const resolvedBase = (isRelAsset && window.location && window.location.origin && window.location.origin !== 'null')
+            ? `${window.location.origin}/`
+            : window.location.href;
+        const parsed = new URL(isRelAsset ? trimmed.slice(2) : trimmed, resolvedBase);
         if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href;
     } catch (e) {
         // Malformed image URL: use the category image immediately.
@@ -142,7 +147,7 @@ function showToast(message) {
     toast.className = 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 transform transition-all duration-300 translate-y-[-10px] opacity-0 pointer-events-auto';
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'polite');
-    toast.innerHTML = `<i class="fa-solid fa-circle-check text-teal-400 dark:text-teal-600"></i> ${escapeHtml(message)}`;
+    toast.innerHTML = `<svg class="ico text-teal-400 dark:text-teal-600" style="width:14px;height:14px;flex-shrink:0;" aria-hidden="true"><use href="#i-check-circle"/></svg> ${escapeHtml(message)}`;
     
     container.appendChild(toast);
     setTimeout(() => {

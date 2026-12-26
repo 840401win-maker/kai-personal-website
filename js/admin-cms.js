@@ -11,6 +11,20 @@ const MAX_LOGIN_ATTEMPTS = 3;
 const LOCKOUT_DURATION_MS = 60 * 1000;
 const VALID_CATEGORIES = new Set(['nursing', 'finance', 'invest']);
 
+function sanitizeOptionalUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    try {
+        const parsed = new URL(raw);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            return parsed.href;
+        }
+    } catch {
+        // invalid optional URL -> leave empty
+    }
+    return '';
+}
+
 function normalizeCategorySlug(category) {
     return VALID_CATEGORIES.has(category) ? category : 'nursing';
 }
@@ -157,7 +171,7 @@ function buildAdminDomHtml() {
                                 <input type="text" id="newTitle" required placeholder="例如：【護理日常】臨床夜班小心臟與理財節奏" class="calc-input w-full">
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
                                     <label for="newCategory" class="font-bold text-slate-700 block mb-1">文章分類</label>
                                     <select id="newCategory" class="calc-input w-full">
@@ -165,6 +179,10 @@ function buildAdminDomHtml() {
                                         <option value="finance">💼 理財筆記</option>
                                         <option value="invest">📈 存股投資</option>
                                     </select>
+                                </div>
+                                <div>
+                                    <label for="newDate" class="font-bold text-slate-700 block mb-1">文章發布日期</label>
+                                    <input type="date" id="newDate" class="calc-input w-full num">
                                 </div>
                                 <div>
                                     <label for="newReadTime" class="font-bold text-slate-700 block mb-1">預估閱讀時間</label>
@@ -187,7 +205,7 @@ function buildAdminDomHtml() {
                                 <label class="font-bold text-slate-700 block mb-1">圖片上傳與視覺管理（支援設為首圖、從文章移除或雲端永久刪除）</label>
                                 <div class="flex items-center gap-2">
                                     <label for="imageFileInput" class="studio-upload-dropzone">
-                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                        <svg class="ico" style="width:15px;height:15px;" aria-hidden="true"><use href="#i-cloud-upload"/></svg>
                                         <span id="uploadStatusLabel">選擇圖片檔案上傳（自動簽名並加浮水印）</span>
                                     </label>
                                     <input type="file" id="imageFileInput" accept="image/*" multiple class="hidden" onchange="handleImageFileUpload(event)">
@@ -342,7 +360,7 @@ function buildAdminDomHtml() {
                             <p class="text-[11px] text-slate-500 mt-0.5">在共用電腦編輯完成後，請務必登出以清除登入憑證。</p>
                         </div>
                         <button type="button" onclick="handleAdminLogout()" class="studio-danger-btn">
-                            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                            <svg class="ico" style="width:14px;height:14px;" aria-hidden="true"><use href="#i-log-out"/></svg>
                             <span>安全登出創作者身分</span>
                         </button>
                     </div>
@@ -657,7 +675,7 @@ export async function togglePostFeatured(postId, event) {
     if (btn) btn.disabled = true;
 
     try {
-        const { db, collection, addDoc, doc, updateDoc, serverTimestamp } = window.fb;
+        const { db, collection, addDoc, doc, setDoc, updateDoc, serverTimestamp } = window.fb;
         if (customPost) {
             await updateDoc(doc(db, 'posts', customPost.id), { featured: nextFeatured });
             customPost.featured = nextFeatured;
@@ -682,9 +700,14 @@ export async function togglePostFeatured(postId, event) {
                 replacesStaticId: seedPost.id,
                 createdAt: serverTimestamp()
             };
-            const docRef = await addDoc(collection(db, 'posts'), overridePayload);
+            let newId = seedPost.id;
+            if (typeof setDoc === 'function') {
+                await setDoc(doc(db, 'posts', seedPost.id), overridePayload);
+            } else {
+                const docRef = await addDoc(collection(db, 'posts'), overridePayload);
+                newId = docRef?.id || `override-${seedPost.id}`;
+            }
             if (typeof customPosts !== 'undefined') {
-                const newId = docRef?.id || `override-${seedPost.id}`;
                 if (!customPosts.some(p => p.id === newId || p.replacesStaticId === seedPost.id)) {
                     customPosts.unshift({ id: newId, ...overridePayload, _isCustom: true });
                 }
@@ -724,6 +747,7 @@ export function duplicateStaticPostToEditor(postId) {
 
     document.getElementById('newTitle').value = post.title || '';
     document.getElementById('newCategory').value = post.category || 'nursing';
+    document.getElementById('newDate').value = post.date || new Date().toISOString().split('T')[0];
     document.getElementById('newReadTime').value = post.readTime || '3 分鐘';
     document.getElementById('newFeatured').checked = Boolean(post.featured);
     document.getElementById('newImages').value = (post.images && post.images.length ? post.images : [post.image].filter(Boolean)).join('\n');
@@ -744,6 +768,7 @@ export function openAddPostModal() {
     document.getElementById('studioEditorTabLabel').textContent = '新增文章';
     document.getElementById('addPostSubmitBtn').textContent = '儲存並發布至網站';
     document.getElementById('addPostForm').reset();
+    document.getElementById('newDate').value = new Date().toISOString().split('T')[0];
     document.getElementById('newFeatured').checked = false;
     document.getElementById('newHighlights').value = '';
     syncEditorImagePreviews();
@@ -770,6 +795,7 @@ export function openEditPostModal(postId, event) {
 
     document.getElementById('newTitle').value = post.title || '';
     document.getElementById('newCategory').value = post.category || 'nursing';
+    document.getElementById('newDate').value = post.date || new Date().toISOString().split('T')[0];
     document.getElementById('newReadTime').value = post.readTime || '3 分鐘';
     document.getElementById('newFeatured').checked = Boolean(post.featured);
     document.getElementById('newImages').value = (post.images || []).join('\n');
@@ -1154,6 +1180,7 @@ export async function handleSaveCustomPost(e) {
 
     const title = document.getElementById('newTitle').value.trim();
     const category = document.getElementById('newCategory').value;
+    const rawDate = (document.getElementById('newDate')?.value || '').trim();
     const readTime = document.getElementById('newReadTime').value.trim() || '3 分鐘';
     const featured = Boolean(document.getElementById('newFeatured')?.checked);
     const rawImages = document.getElementById('newImages').value.trim();
@@ -1192,11 +1219,15 @@ export async function handleSaveCustomPost(e) {
         ? (existingPost?.content || seedPost.content)
         : buildCustomArticleContent(rawBody);
 
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+        ? rawDate
+        : (existingPost?.date || seedPost?.date || new Date().toISOString().split('T')[0]);
+
     const newPost = {
         title,
         category,
         tags: tagsArr,
-        date: existingPost?.date || seedPost?.date || new Date().toISOString().split('T')[0],
+        date,
         readTime,
         likes: existingPost?.likes ?? seedPost?.likes ?? 0,
         featured,
@@ -1205,7 +1236,7 @@ export async function handleSaveCustomPost(e) {
         highlights: highlightsArr,
         summary,
         rawBody,
-        igUrl: sanitizeUrl(igUrl),
+        igUrl: sanitizeOptionalUrl(igUrl),
         content
     };
     if (staticTargetId) {
@@ -1213,12 +1244,18 @@ export async function handleSaveCustomPost(e) {
     }
 
     try {
-        const { db, collection, addDoc, doc, updateDoc, serverTimestamp } = window.fb;
+        const { db, collection, addDoc, doc, setDoc, updateDoc, serverTimestamp } = window.fb;
         if (editingPostId) {
             await updateDoc(doc(db, 'posts', editingPostId), newPost);
             e.target.reset();
             closeAddPostModal();
             if (typeof showToast === 'function') showToast('✅ 貼文已更新');
+        } else if (staticTargetId && typeof setDoc === 'function') {
+            newPost.createdAt = serverTimestamp();
+            await setDoc(doc(db, 'posts', staticTargetId), newPost);
+            e.target.reset();
+            closeAddPostModal();
+            if (typeof showToast === 'function') showToast('✨ 已覆寫預設範本並同步發布');
         } else {
             newPost.createdAt = serverTimestamp();
             await addDoc(collection(db, 'posts'), newPost);

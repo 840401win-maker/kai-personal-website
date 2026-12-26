@@ -3939,6 +3939,178 @@ html, body {
     color: var(--ink);
     border-color: var(--line-strong);
 }
+
+/* ---------- 年度篩選與編年誌章節 (2024-2027 Annual Chronicle) ---------- */
+.year-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+    padding-bottom: .5rem;
+    margin-bottom: .35rem;
+    border-bottom: 1px dashed var(--line);
+}
+.year-filter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--ink-3);
+    margin-right: .2rem;
+}
+.year-filter-label .ico { width: 13px; height: 13px; }
+.year-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .32rem;
+    padding: .28rem .72rem;
+    border-radius: var(--r-pill);
+    font-size: .74rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.year-pill-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+.year-pill-btn[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+}
+.year-pill-btn span {
+    font-size: .68rem;
+    opacity: .72;
+}
+.year-chapter-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: 1rem 0 .75rem;
+    margin-top: .75rem;
+    border-bottom: 1.5px solid var(--ink);
+}
+.year-chapter-header:first-child {
+    margin-top: 0;
+}
+.year-chapter-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .35rem .85rem;
+}
+.year-chapter-kicker {
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    color: var(--gold, #8A6D1B);
+    text-transform: uppercase;
+}
+.year-chapter-title {
+    font-family: "Noto Serif TC", Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: var(--ink);
+}
+.year-chapter-sub {
+    font-size: .82rem;
+    color: var(--ink-3);
+}
+.year-chapter-count {
+    font-size: .74rem;
+    font-weight: 600;
+    color: var(--ink-3);
+    padding: .18rem .6rem;
+    border-radius: var(--r-pill);
+    background: var(--surface-sunk);
+    border: 1px solid var(--line);
+}
+
+/* ---------- 單圖長文雜誌專文模式（Hero 代表插畫 + 側邊隨行目錄） ---------- */
+.reader-hero-figure {
+    margin: .5rem 0 .25rem;
+    width: 100%;
+}
+.reader-hero-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg, 16px);
+    overflow: hidden;
+    background: var(--surface-sunk);
+    cursor: zoom-in;
+    transition: box-shadow var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.reader-hero-btn:hover {
+    border-color: var(--line-strong);
+    box-shadow: 0 10px 28px rgba(28, 25, 23, .08);
+}
+.reader-hero-img {
+    width: 100%;
+    height: auto;
+    max-height: 440px;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+}
+.reader-shell--single .reader-side-toc {
+    max-width: var(--reader-single-measure);
+    width: 100%;
+    margin: 0 auto;
+}
+.reader-shell--single .reader-prose-section {
+    max-width: var(--reader-single-measure);
+    width: 100%;
+    margin: 0 auto;
+}
+@media (min-width: 1180px) {
+    .reader-shell--single.reader-shell--has-side-toc {
+        max-width: 66rem;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 46rem);
+        grid-template-areas:
+            "banner banner"
+            "header header"
+            "toc prose";
+        column-gap: 2.75rem;
+        row-gap: 1.5rem;
+        align-items: start;
+        justify-content: center;
+    }
+    .reader-shell--single.reader-shell--has-side-toc > #readerResumeBanner {
+        grid-area: banner;
+    }
+    .reader-shell--single.reader-shell--has-side-toc > .reader-single-header {
+        grid-area: header;
+        max-width: 46rem;
+        margin: 0 auto;
+    }
+    .reader-shell--single.reader-shell--has-side-toc > .reader-side-toc {
+        grid-area: toc;
+        position: sticky;
+        top: 1.25rem;
+        max-width: none;
+        margin: 0;
+    }
+    .reader-shell--single.reader-shell--has-side-toc > .reader-prose-section {
+        grid-area: prose;
+        margin: 0;
+    }
+    .reader-shell--single.reader-shell--has-side-toc:not(:has(#readerResumeBanner)) {
+        grid-template-areas:
+            "header header"
+            "toc prose";
+    }
+}
 .studio-act-btn--danger:hover {
     background: #FFE4E6;
     color: #9F1239;

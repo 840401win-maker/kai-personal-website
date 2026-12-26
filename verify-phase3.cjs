@@ -112,6 +112,11 @@ check('edge article-metadata supports dynamic Firestore REST fallback & matches 
   ['post-modely', 'cover-modely.webp']
 ].every(([id, file]) => html.includes(id) && html.includes(file) && edgeMeta.includes(id) && edgeMeta.includes(file)));
 check('GA4 cross-device trackSiteEvent and LCP card priority are wired', fs.readFileSync(path.join(repoDir, 'js', 'firebase.js'), 'utf8').includes('trackSiteEvent') && html.includes("trackSiteEvent('article_view'") && html.includes('fetchpriority=') && fs.existsSync(path.join(repoDir, 'verify-live-deploy.cjs')));
+const netlifyToml = fs.readFileSync(path.join(repoDir, 'netlify.toml'), 'utf8');
+check('seed override uses fixed setDoc ID & openPostModal resolves replacesStaticId', fs.readFileSync(path.join(repoDir, 'js', 'firebase.js'), 'utf8').includes('setDoc') && adminCms.includes('setDoc(doc(db, \'posts\', seedPost.id)') && html.includes('p.replacesStaticId === cleanId'));
+check('netlify.toml configures security headers, cover caching & dynamic sitemap edge function', netlifyToml.includes('X-Frame-Options = "DENY"') && netlifyToml.includes('X-Content-Type-Options = "nosniff"') && netlifyToml.includes('Content-Security-Policy') && netlifyToml.includes('max-age=2592000') && netlifyToml.includes('function = "sitemap"') && fs.existsSync(path.join(repoDir, 'netlify', 'edge-functions', 'sitemap.js')));
+check('annual chronicle mode, #newDate field & single-image magazine reader mode exist', adminCms.includes('id="newDate"') && html.includes('id="yearFilterBar"') && html.includes('value="chronicle"') && html.includes('reader-hero-figure') && html.includes('reader-side-toc') && css.includes('.year-chapter-header'));
+check('FontAwesome CDN is fully removed and replaced with inline SVG sprite', !html.includes('font-awesome') && !html.includes('fa-solid') && !html.includes('fa-brands') && !adminCms.includes('fa-solid') && !adminCms.includes('fa-brands') && !utils.includes('fa-solid') && !utils.includes('fa-brands'));
 
 const grandTotal = totalUnitChecksPassed + phase3ChecksPassed;
 console.log(`\n=== DYNAMIC TEST SUMMARY ===`);

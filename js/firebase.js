@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
     getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp,
-    doc, updateDoc, deleteDoc
+    doc, setDoc, updateDoc, deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
     getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
@@ -40,7 +40,7 @@ window.trackSiteEvent = function trackSiteEvent(eventName, params = {}) {
 
 window.fb = {
     db, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp,
-    auth, signInWithEmailAndPassword, signOut, doc, updateDoc, deleteDoc,
+    auth, signInWithEmailAndPassword, signOut, doc, setDoc, updateDoc, deleteDoc,
     updatePassword, verifyBeforeUpdateEmail, EmailAuthProvider, reauthenticateWithCredential,
     trackSiteEvent: window.trackSiteEvent
 };
