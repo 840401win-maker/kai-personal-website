@@ -1,13 +1,36 @@
 // Dynamic sitemap.xml Edge Function
-// Merges the 5 built-in static articles with public Firestore posts (deduplicating overridden IDs).
+// Merges the 28 built-in static articles with public Firestore posts (deduplicating overridden IDs).
 
 const SITE_ORIGIN = 'https://kai-personal-website.netlify.app';
 const STATIC_POSTS = [
-  { id: 'post-30years', lastmod: '2026-04-01' },
-  { id: 'ig-post-DSzZGbLknAR', lastmod: '2026-08-08' },
-  { id: 'post-9years', lastmod: '2026-08-01' },
-  { id: 'post-salary100', lastmod: '2026-02-15' },
-  { id: 'post-modely', lastmod: '2026-06-10' }
+  { id: 'ig-2026-12-15', lastmod: '2026-12-15' },
+  { id: 'ig-2026-11-23', lastmod: '2026-11-23' },
+  { id: 'ig-2026-10-24', lastmod: '2026-10-24' },
+  { id: 'ig-2026-10-10', lastmod: '2026-10-10' },
+  { id: 'post-9years', lastmod: '2026-09-25' },
+  { id: 'ig-2026-09-21', lastmod: '2026-09-21' },
+  { id: 'ig-2026-08-17', lastmod: '2026-08-17' },
+  { id: 'ig-2026-07-15', lastmod: '2026-07-15' },
+  { id: 'post-modely', lastmod: '2026-06-12' },
+  { id: 'post-salary100', lastmod: '2026-02-13' },
+  { id: 'ig-2026-01-21', lastmod: '2026-01-21' },
+  { id: 'post-30years', lastmod: '2025-12-28' },
+  { id: 'ig-2025-12-11', lastmod: '2025-12-11' },
+  { id: 'ig-2025-10-12', lastmod: '2025-10-12' },
+  { id: 'ig-2025-08-30', lastmod: '2025-08-30' },
+  { id: 'ig-2025-08-08', lastmod: '2025-08-08' },
+  { id: 'ig-2025-07-21', lastmod: '2025-07-21' },
+  { id: 'ig-2025-06-19', lastmod: '2025-06-19' },
+  { id: 'ig-2025-03-15', lastmod: '2025-03-15' },
+  { id: 'ig-2025-02-23', lastmod: '2025-02-23' },
+  { id: 'ig-2024-12-31', lastmod: '2024-12-31' },
+  { id: 'ig-2024-12-27', lastmod: '2024-12-27' },
+  { id: 'ig-2024-12-25', lastmod: '2024-12-25' },
+  { id: 'ig-2024-11-13', lastmod: '2024-11-13' },
+  { id: 'ig-2024-10-09', lastmod: '2024-10-09' },
+  { id: 'ig-2024-07-30', lastmod: '2024-07-30' },
+  { id: 'ig-2024-07-05', lastmod: '2024-07-05' },
+  { id: 'ig-2024-03-20', lastmod: '2024-03-20' }
 ];
 
 function escapeXml(str) {
