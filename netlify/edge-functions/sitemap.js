@@ -1,5 +1,5 @@
 // Dynamic sitemap.xml Edge Function
-// Merges the 28 built-in static articles with public Firestore posts (deduplicating overridden IDs).
+// Merges the 51 built-in static articles with public Firestore posts (deduplicating overridden IDs).
 
 const SITE_ORIGIN = 'https://kai-personal-website.netlify.app';
 const STATIC_POSTS = [
@@ -12,24 +12,47 @@ const STATIC_POSTS = [
   { id: 'ig-2026-08-17', lastmod: '2026-08-17' },
   { id: 'ig-2026-07-15', lastmod: '2026-07-15' },
   { id: 'post-modely', lastmod: '2026-06-12' },
+  { id: 'ig-2026-05-20', lastmod: '2026-05-20' },
+  { id: 'ig-2026-05-10', lastmod: '2026-05-10' },
+  { id: 'ig-2026-03-25', lastmod: '2026-03-25' },
+  { id: 'ig-2026-02-24', lastmod: '2026-02-24' },
   { id: 'post-salary100', lastmod: '2026-02-13' },
+  { id: 'ig-2026-02-08', lastmod: '2026-02-08' },
   { id: 'ig-2026-01-21', lastmod: '2026-01-21' },
+  { id: 'ig-2026-01-08', lastmod: '2026-01-08' },
+  { id: 'ig-2026-01-04', lastmod: '2026-01-04' },
   { id: 'post-30years', lastmod: '2025-12-28' },
   { id: 'ig-2025-12-11', lastmod: '2025-12-11' },
+  { id: 'ig-2025-11-15', lastmod: '2025-11-15' },
   { id: 'ig-2025-10-12', lastmod: '2025-10-12' },
+  { id: 'ig-2025-09-28', lastmod: '2025-09-28' },
   { id: 'ig-2025-08-30', lastmod: '2025-08-30' },
+  { id: 'ig-2025-08-23', lastmod: '2025-08-23' },
   { id: 'ig-2025-08-08', lastmod: '2025-08-08' },
   { id: 'ig-2025-07-21', lastmod: '2025-07-21' },
   { id: 'ig-2025-06-19', lastmod: '2025-06-19' },
+  { id: 'ig-2025-05-19', lastmod: '2025-05-19' },
+  { id: 'ig-2025-04-29', lastmod: '2025-04-29' },
   { id: 'ig-2025-03-15', lastmod: '2025-03-15' },
+  { id: 'ig-2025-02-28', lastmod: '2025-02-28' },
   { id: 'ig-2025-02-23', lastmod: '2025-02-23' },
+  { id: 'ig-2025-02-12', lastmod: '2025-02-12' },
+  { id: 'ig-2025-01-05', lastmod: '2025-01-05' },
   { id: 'ig-2024-12-31', lastmod: '2024-12-31' },
   { id: 'ig-2024-12-27', lastmod: '2024-12-27' },
   { id: 'ig-2024-12-25', lastmod: '2024-12-25' },
   { id: 'ig-2024-11-13', lastmod: '2024-11-13' },
   { id: 'ig-2024-10-09', lastmod: '2024-10-09' },
+  { id: 'ig-2024-08-20', lastmod: '2024-08-20' },
+  { id: 'ig-2024-08-13', lastmod: '2024-08-13' },
+  { id: 'ig-2024-08-12', lastmod: '2024-08-12' },
+  { id: 'ig-2024-08-10', lastmod: '2024-08-10' },
   { id: 'ig-2024-07-30', lastmod: '2024-07-30' },
+  { id: 'ig-2024-07-29', lastmod: '2024-07-29' },
+  { id: 'ig-2024-07-23', lastmod: '2024-07-23' },
+  { id: 'ig-2024-07-20', lastmod: '2024-07-20' },
   { id: 'ig-2024-07-05', lastmod: '2024-07-05' },
+  { id: 'ig-2024-04-02', lastmod: '2024-04-02' },
   { id: 'ig-2024-03-20', lastmod: '2024-03-20' }
 ];
 
