@@ -145,7 +145,7 @@
 
             <!-- Right Controls -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <button id="creatorStudioBtn" type="button" onclick="openCreatorStudio('posts')" class="hidden nav-pill nav-pill-studio" title="進入 Kai 創作者中心">
+                <button id="creatorStudioBtn" type="button" onclick="openCreatorStudio('posts')" hidden class="hidden nav-pill nav-pill-studio" title="進入 Kai 創作者中心">
                     <svg class="ico" aria-hidden="true"><use href="#i-shield-check"/></svg>
                     <span>創作者中心</span>
                 </button>
@@ -1050,6 +1050,7 @@
 
             const studioBtn = document.getElementById('creatorStudioBtn');
             if (studioBtn) {
+                studioBtn.hidden = !isAdmin;
                 studioBtn.classList.toggle('hidden', !isAdmin);
                 studioBtn.classList.toggle('inline-flex', isAdmin);
             }
@@ -1521,7 +1522,8 @@
                         handleImgError(imgElem, currentActivePost.category);
                     };
                     if (typeof getCloudinaryLqipUrl === 'function' && imgElem.parentElement && imgElem.parentElement.style) {
-                        imgElem.parentElement.style.backgroundImage = `url('${getCloudinaryLqipUrl(rawCurrentUrl)}')`;
+                        const lqipUrl = getCloudinaryLqipUrl(rawCurrentUrl);
+                        imgElem.parentElement.style.backgroundImage = lqipUrl ? `url('${lqipUrl}')` : 'none';
                     }
                     imgElem.src = nextSrc;
                     if (imgElem.complete && imgElem.classList) imgElem.classList.remove('is-loading');
@@ -2275,7 +2277,7 @@
 
                         <section class="reader-carousel-col" aria-label="IG 圖卡輪播">
                             <div id="carouselImageContainer" onclick="if (isFullscreenImage && (event.target === this || event.target.classList.contains('reader-carousel-stage'))) toggleFullscreenImage();" class="reader-carousel-card group transition-all duration-300">
-                                <div class="reader-carousel-stage relative flex items-center justify-center select-none" style="background-image: url('${firstLqipUrl}')">
+                                <div class="reader-carousel-stage relative flex items-center justify-center select-none"${firstLqipUrl ? ` style="background-image: url('${firstLqipUrl}')"` : ''}>
                                     <img id="carouselMainImg" onclick="toggleFullscreenImage()" src="${firstMainUrl}" alt="${escapeHtml(post.title)}" loading="eager" onload="this.classList.remove('is-loading')" onerror="this.classList.remove('is-loading'); handleImgError(this, '${escapeHtml(post.category)}')" class="reader-carousel-img lqip-img is-loading w-full h-auto max-h-[560px] object-contain mx-auto transition-all duration-300 cursor-zoom-in">
                                     ${tailPreviewHtml}
                                 </div>
@@ -2398,7 +2400,7 @@
 
         function getCloudinaryLqipUrl(url) {
             if (!url || typeof url !== 'string') return '';
-            if (!url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
+            if (!url.includes('res.cloudinary.com') || !url.includes('/upload/')) return '';
             // 移除浮水印層，確保 48px LQIP 模糊預覽乾淨不產生巨型文字殘影
             const cleanUrl = url.replace(/\/l_text:[^\/]+\//g, '/');
             return cleanUrl.replace('/upload/', '/upload/c_limit,w_48,e_blur:800,q_20,f_auto/');
