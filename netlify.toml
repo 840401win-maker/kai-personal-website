@@ -21,6 +21,11 @@
   [headers.values]
     Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
 
+[[headers]]
+  for = "/assets/ip/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
