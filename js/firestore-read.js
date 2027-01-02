@@ -15,6 +15,7 @@ function startFirestoreSync() {
     onSnapshot(postsQuery, (snapshot) => {
         customPosts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         rebuildPostsData();
+        if (typeof renderSubTags === 'function') renderSubTags();
         renderPosts();
     }, (error) => {
         console.error('Firestore 讀取失敗：', error);

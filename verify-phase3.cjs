@@ -120,6 +120,14 @@ check('annual chronicle mode, #newDate field & single-image magazine reader mode
 check('FontAwesome CDN is fully removed and replaced with inline SVG sprite', !html.includes('font-awesome') && !html.includes('fa-solid') && !html.includes('fa-brands') && !adminCms.includes('fa-solid') && !adminCms.includes('fa-brands') && !utils.includes('fa-solid') && !utils.includes('fa-brands'));
 check('official Drive IP assets replace legacy Cloudinary character avatars and are cached', ['avatar-main.webp', 'avatar-clinical.webp', 'favicon.png', 'life-01-nightshift.webp', 'life-02-cafe-finance.webp', 'life-03-reading.webp'].every(f => fs.existsSync(path.join(repoDir, 'assets', 'ip', f))) && ['11_skvgrb', '12_qeh4rc', '13_sslpzj', '14_lfk0rp', '15_ub1o2u'].every(id => !html.includes(id)) && netlifyToml.includes('for = "/assets/ip/*"') && netlifyToml.includes('for = "/assets/posts/*"'));
 
+// v3.0 (2027) Checks
+const llmsPath = path.join(repoDir, 'llms.txt');
+const llmsTxt = fs.existsSync(llmsPath) ? fs.readFileSync(llmsPath, 'utf8') : '';
+check('llms.txt exists for 2027 GEO with brand handle, sitemap & annual pick', llmsTxt.includes('@kai.nursing_life') && llmsTxt.includes('sitemap.xml') && llmsTxt.includes('post-9years') && netlifyToml.includes('for = "/llms.txt"'));
+check('homepage removes bottom media-badge overlay from card cover & adds pagination', !html.includes('<span class="media-badge">') && html.includes('id="loadMoreBtn"') && html.includes('function loadMorePosts') && css.includes('.load-more-btn'));
+check('dynamic top-8 subtags, 2027 footer copyright & Command-K modal are wired', html.includes('function computeDynamicSubTags') && firestoreRead.includes('renderSubTags') && html.includes('id="cmdkModal"') && html.includes('function openCmdkModal') && html.includes('<span id="adminTrigger" class="admin-trigger num">2027</span>') && css.includes('.cmdk-dialog'));
+check('night-shift warm charcoal dark mode toggle is unhidden & styled', html.includes('function toggleTheme') && !html.includes('id="themeToggle" aria-label="切換深淺模式" class="nav-icon-btn hidden"') && !css.includes('#themeToggle { display: none !important; }') && css.includes('html.dark'));
+
 const grandTotal = totalUnitChecksPassed + phase3ChecksPassed;
 console.log(`\n=== DYNAMIC TEST SUMMARY ===`);
 console.log(`Unit Test Checks Passed:   ${totalUnitChecksPassed} (reader: 16, gesture: 18, lifecycle: 7, browse/share: 22)`);

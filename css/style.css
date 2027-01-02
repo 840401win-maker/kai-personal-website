@@ -44,11 +44,11 @@
 /* Closed dialogs keep their DOM state without rendering their contents.
    The existing opacity transition still controls the backdrop. */
 @supports (content-visibility: hidden) {
-    :is(#postModal, #aboutModal, #calcModal, #creatorStudioModal, #loginModal, #imageLightbox).opacity-0 {
+    :is(#postModal, #aboutModal, #calcModal, #creatorStudioModal, #loginModal, #imageLightbox, #cmdkModal).opacity-0 {
         content-visibility: hidden;
     }
 }
-:is(#postModal, #aboutModal, #calcModal, #creatorStudioModal, #loginModal, #imageLightbox).opacity-0 {
+:is(#postModal, #aboutModal, #calcModal, #creatorStudioModal, #loginModal, #imageLightbox, #cmdkModal).opacity-0 {
     visibility: hidden;
 }
 
@@ -264,7 +264,27 @@ p, .article-prose { text-wrap: pretty; }
     vertical-align: -0.2em;
 }
 :is(a, button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-#themeToggle { display: none !important; }
+.nav-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.nav-icon-btn:hover { background: var(--surface-sunk); color: var(--ink); border-color: var(--line-strong); }
+.nav-icon-btn .ico { width: 1rem; height: 1rem; }
+.nav-icon-btn.hidden, .nav-icon-btn[hidden] { display: none !important; }
+@media (max-width: 639px) {
+    .nav-icon-btn { width: 34px; height: 34px; }
+}
 
 /* ---------- 防詐公告列（深邃墨夜藍・單行微標記） ---------- */
 .trust-banner {
@@ -643,10 +663,21 @@ p, .article-prose { text-wrap: pretty; }
 .browse-action[aria-pressed="true"] { background: var(--blue-deep); border-color: var(--blue-deep); color: var(--on-blue); }
 .note-text { display: none; font-size: .75rem; color: var(--ink-3); }
 @media (min-width: 768px) { .note-text { display: inline; } }
-/* 手機版預設隱藏次要 #標籤海，徹底消除框框雜亂感；桌機版以無框文字標籤呈現 */
-#subTagsContainer { display: none; }
+/* 手機版以乾淨單行橫向滑動呈現動態熱門標籤；桌機版換行展開 */
+#subTagsContainer {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .375rem;
+    overflow-x: auto;
+    padding-bottom: .125rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+#subTagsContainer::-webkit-scrollbar { display: none; }
+#subTagsContainer .tag-btn { flex-shrink: 0; white-space: nowrap; }
 @media (min-width: 768px) {
-    #subTagsContainer { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+    #subTagsContainer { flex-wrap: wrap; overflow-x: visible; padding-bottom: 0; }
 }
 .tag-btn {
     padding: .2rem .625rem;
@@ -687,7 +718,7 @@ p, .article-prose { text-wrap: pretty; }
 .media-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, transparent 55%, rgba(29, 53, 73, .38) 100%);
+    background: linear-gradient(180deg, rgba(24, 32, 40, .18) 0%, transparent 32%);
     pointer-events: none;
     z-index: 1;
 }
@@ -4348,3 +4379,594 @@ html, body {
 
 
 
+
+/* =====================================================================
+   Kai 3.0 · 2027 Upgrade — Meta Pills, Load More, Series Picks,
+   Command-K Scenario Finder & Night-Shift Warm Charcoal Dark Mode
+   ===================================================================== */
+
+/* ---------- P0-1: 卡片內文 meta 閱讀時間與篇幅徽章（不再遮擋封面文字） ---------- */
+.post-meta-sep { color: var(--line-strong); font-weight: 700; }
+.post-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    color: var(--ink-3);
+}
+.post-meta-item .ico { width: .8em; height: .8em; opacity: .8; }
+.post-meta-format {
+    display: inline-flex;
+    align-items: center;
+    gap: .22rem;
+    padding: .1rem .48rem;
+    border-radius: var(--r-pill);
+    background: var(--surface-sunk);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: .65rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+.post-meta-format .ico { width: .82em; height: .82em; color: var(--accent); }
+
+/* ---------- P0-3: 首頁文章分頁載入 ---------- */
+.load-more-wrap {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .625rem;
+}
+.load-more-wrap.hidden { display: none !important; }
+.load-more-status {
+    font-size: .75rem;
+    color: var(--ink-3);
+    margin: 0;
+}
+.load-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 44px;
+    padding: .625rem 1.75rem;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 10px -4px rgba(42, 40, 37, .12);
+    transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.load-more-btn:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    transform: translateY(-1px);
+}
+@media (max-width: 639px) {
+    .load-more-btn { width: 100%; max-width: 22rem; }
+}
+
+/* ---------- P1-1: 主題系列專欄代表作快捷清單 ---------- */
+.series-card-picks {
+    list-style: none;
+    margin: .125rem 0 0;
+    padding: .5rem 0 0;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+}
+.series-pick-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .2rem .25rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: .75rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.series-pick-link:hover {
+    background: var(--surface-sunk);
+    color: var(--accent);
+}
+.series-pick-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: .75;
+    flex-shrink: 0;
+}
+.series-pick-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- P1-2: Command-K 情境找文觸發鈕與指令面板 ---------- */
+.cmdk-trigger-btn {
+    border-color: rgba(197, 155, 109, .4);
+    color: var(--gold-text);
+    background: var(--gold-tint);
+}
+.cmdk-trigger-btn:hover {
+    background: var(--surface-sunk);
+    color: var(--ink);
+}
+.cmdk-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .08rem .35rem;
+    border-radius: 5px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-2);
+    font-size: .65rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+@media (max-width: 480px) {
+    .cmdk-kbd { display: none; }
+    .filter-search-row { flex-wrap: wrap; }
+    .browse-tools { width: 100%; justify-content: flex-start; }
+}
+
+.cmdk-overlay {
+    background: rgba(16, 18, 22, .58);
+    backdrop-filter: blur(8px);
+    padding: min(10vh, 4.5rem) .75rem 1rem;
+}
+.cmdk-dialog {
+    width: 100%;
+    max-width: 39rem;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: 1.125rem;
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .35);
+    overflow: hidden;
+}
+.cmdk-header {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    padding: .875rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+}
+.cmdk-search-ico {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--gold-text);
+    flex-shrink: 0;
+}
+.cmdk-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: .9375rem;
+    line-height: 1.5;
+    outline: none;
+}
+.cmdk-input::placeholder { color: var(--ink-3); }
+.cmdk-esc-btn {
+    padding: .2rem .45rem;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-sunk);
+    color: var(--ink-3);
+    font-family: var(--font-num);
+    font-size: .6875rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.cmdk-esc-btn:hover { color: var(--ink); }
+.cmdk-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: .875rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+}
+.cmdk-section-label {
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: var(--ink-3);
+    padding: .15rem .15rem 0;
+}
+.cmdk-shortcuts-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: .5rem;
+}
+@media (min-width: 560px) {
+    .cmdk-shortcuts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.cmdk-shortcut-card {
+    --accent: var(--blue);
+    display: flex;
+    align-items: flex-start;
+    gap: .625rem;
+    padding: .7rem .8rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+.cmdk-shortcut-card[data-theme="nursing"] { --accent: var(--cat-nursing); }
+.cmdk-shortcut-card[data-theme="finance"] { --accent: var(--cat-finance); }
+.cmdk-shortcut-card[data-theme="invest"] { --accent: var(--cat-invest); }
+.cmdk-shortcut-card[data-theme="gold"] { --accent: var(--gold-text); }
+.cmdk-shortcut-card.is-active,
+.cmdk-shortcut-card:hover {
+    border-color: var(--accent);
+    background: var(--surface-sunk);
+}
+.cmdk-shortcut-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.cmdk-shortcut-text { display: flex; flex-direction: column; gap: .12rem; min-width: 0; }
+.cmdk-shortcut-kicker { font-size: .65rem; font-weight: 700; color: var(--accent); }
+.cmdk-shortcut-title { font-size: .8125rem; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.cmdk-shortcut-desc { font-size: .6875rem; color: var(--ink-3); line-height: 1.35; }
+.cmdk-results-list { display: flex; flex-direction: column; gap: .3rem; }
+.cmdk-result-item {
+    --accent: var(--blue);
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    width: 100%;
+    padding: .6rem .75rem;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.cmdk-result-item[data-theme="nursing"] { --accent: var(--cat-nursing); }
+.cmdk-result-item[data-theme="finance"] { --accent: var(--cat-finance); }
+.cmdk-result-item[data-theme="invest"] { --accent: var(--cat-invest); }
+.cmdk-result-item.is-active,
+.cmdk-result-item:hover {
+    background: var(--surface-sunk);
+    border-color: var(--line-strong);
+}
+.cmdk-result-cat {
+    font-size: .65rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    padding: .12rem .45rem;
+    flex-shrink: 0;
+}
+.cmdk-result-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .12rem; }
+.cmdk-result-title {
+    flex: 1;
+    min-width: 0;
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cmdk-result-sub {
+    font-size: .6875rem;
+    color: var(--ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cmdk-result-date { font-size: .6875rem; color: var(--ink-3); flex-shrink: 0; }
+.cmdk-empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    font-size: .8125rem;
+    color: var(--ink-2);
+}
+.cmdk-empty-hint { font-size: .72rem; color: var(--ink-3); margin-top: .35rem; }
+.cmdk-footer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .55rem 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    font-size: .6875rem;
+    color: var(--ink-3);
+}
+.cmdk-footer kbd {
+    display: inline-block;
+    padding: .05rem .3rem;
+    margin-right: .2rem;
+    border-radius: 4px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    font-family: var(--font-num);
+    font-size: .625rem;
+    font-weight: 700;
+    color: var(--ink-2);
+}
+
+/* ---------- P2-1: 護眼暖炭深色模式 (Night-Shift Warm Charcoal) ---------- */
+html.dark {
+    color-scheme: dark;
+    --bg: #151412;
+    --surface: #1E1C19;
+    --surface-sunk: #272420;
+    --line: rgba(235, 226, 212, .12);
+    --line-strong: rgba(235, 226, 212, .24);
+    --ink: #EAE4DA;
+    --ink-2: #BEB6AA;
+    --ink-3: #9E968A;
+    --blue: #7FA7C4;
+    --blue-deep: #2B4C65;
+    --blue-tint: rgba(127, 167, 196, .16);
+    --gold: #D4AD7D;
+    --gold-text: #E2BE90;
+    --gold-tint: rgba(212, 173, 125, .16);
+    --on-blue: #F5F2EC;
+    --on-gold: #1A1612;
+    --banner-bg: #0E1319;
+    --banner-ink: #DDD6CA;
+    --nav-bg: rgba(21, 20, 18, .92);
+    --scrim: rgba(10, 11, 14, .78);
+    --cat-nursing: #7AB39B;
+    --cat-finance: #D69E72;
+    --cat-invest: #7FA7C4;
+}
+
+html.dark .glass-effect { background: rgba(21, 20, 18, .92); }
+html.dark .nav-pill-gold:hover { background: rgba(212, 173, 125, .26); color: var(--gold-text); }
+html.dark .post-card,
+html.dark .series-card {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .28), 0 12px 28px -14px rgba(0, 0, 0, .46);
+}
+html.dark .badge-featured {
+    background: rgba(30, 28, 25, .92);
+    color: var(--gold-text);
+    border-color: rgba(212, 173, 125, .45);
+}
+html.dark .card-bookmark {
+    background: rgba(30, 28, 25, .86);
+    color: var(--ink);
+    border: 1px solid var(--line);
+}
+html.dark .card-bookmark:hover { background: var(--surface-sunk); }
+html.dark .card-bookmark[aria-pressed="true"] {
+    background: var(--gold-text);
+    color: var(--on-gold);
+}
+html.dark .starter-guide-bar {
+    background: var(--surface);
+    border-color: var(--line);
+}
+html.dark .starter-step-pill {
+    background: var(--surface-sunk);
+    color: var(--ink);
+    border-color: var(--line);
+}
+html.dark .starter-step-pill:hover {
+    border-color: var(--gold);
+    background: var(--gold-tint);
+}
+html.dark .year-filter-bar {
+    background: transparent;
+    border-color: var(--line);
+}
+html.dark #toastContainer > div {
+    background: #2A2723 !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .55);
+}
+html.dark #toastContainer > div .ico {
+    color: var(--gold-text) !important;
+}
+html.dark .reader-carousel-prev,
+html.dark .reader-carousel-next {
+    background: rgba(30, 28, 25, .82);
+    color: var(--ink);
+    border: 1px solid rgba(235, 226, 212, .22);
+}
+html.dark .year-chapter-header {
+    background: linear-gradient(135deg, rgba(30, 28, 25, .95) 0%, rgba(39, 36, 32, .85) 100%);
+    border-color: var(--line);
+}
+html.dark .browse-action {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink-2);
+}
+html.dark .browse-action[aria-pressed="true"] {
+    background: var(--blue-deep);
+    border-color: var(--blue);
+    color: var(--on-blue);
+}
+html.dark .cmdk-trigger-btn {
+    background: var(--gold-tint);
+    border-color: rgba(212, 173, 125, .42);
+    color: var(--gold-text);
+}
+html.dark .field-select option {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+/* Dark Mode: Reader & Article Surfaces */
+html.dark #postModalCard.reader-page {
+    background: var(--bg);
+    color: var(--ink);
+}
+html.dark .reader-topbar,
+html.dark .reader-bottom-bar,
+html.dark #articleReadingTools {
+    background: rgba(24, 22, 19, .95);
+    border-color: var(--line);
+    color: var(--ink-2);
+}
+html.dark #articleReadingProgress { background: var(--surface-sunk); color: var(--gold); }
+html.dark #articleReadingProgress::-webkit-progress-bar { background: var(--surface-sunk); }
+html.dark #articleReadingProgress::-webkit-progress-value { background: var(--gold); }
+html.dark #articleReadingProgress::-moz-progress-bar { background: var(--gold); }
+html.dark #articleReadingTools button {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink-2);
+}
+html.dark #articleReadingTools button[aria-pressed="true"] {
+    background: var(--blue-deep);
+    border-color: var(--blue);
+    color: var(--on-blue);
+}
+html.dark .article-ig-cta-banner {
+    background: linear-gradient(135deg, rgba(212, 173, 125, .12) 0%, rgba(30, 28, 25, .96) 100%);
+    border-color: rgba(212, 173, 125, .38);
+}
+html.dark .article-next-hero-card,
+html.dark .article-series-banner,
+html.dark .article-nav-card,
+html.dark .article-related-card,
+html.dark .reader-hero-figure,
+html.dark .reader-side-toc,
+html.dark .reader-toc-panel {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+}
+html.dark .article-series-link {
+    background: var(--surface-sunk);
+    color: var(--gold-text);
+    border-color: rgba(212, 173, 125, .45);
+}
+html.dark .reader-prose,
+html.dark .article-prose {
+    color: var(--ink);
+}
+html.dark .reader-toast {
+    background: #2B2824;
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+
+/* Dark Mode: About & Calculator Modals */
+html.dark .editorial-modal-card,
+html.dark .calc-modal-card {
+    background: var(--bg);
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+html.dark .editorial-modal-header,
+html.dark .editorial-modal-footer {
+    background: var(--surface);
+    border-color: var(--line);
+}
+html.dark .calc-modal-body {
+    background: var(--bg);
+    color: var(--ink);
+}
+html.dark .calc-panel,
+html.dark .calc-result-box,
+html.dark .bento-box,
+html.dark .calc-card-preview {
+    background: var(--surface);
+    border-color: var(--line);
+}
+html.dark .calc-result-box--gold {
+    background: linear-gradient(135deg, rgba(212, 173, 125, .14) 0%, rgba(30, 28, 25, .96) 100%);
+    border-color: rgba(212, 173, 125, .42);
+}
+html.dark .calc-input {
+    background: var(--surface-sunk);
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+html.dark .calc-share-bar {
+    background: linear-gradient(135deg, rgba(212, 173, 125, .12) 0%, rgba(30, 28, 25, .96) 100%);
+    border-color: rgba(212, 173, 125, .36);
+}
+html.dark .calc-share-btn,
+html.dark .calc-card-act-btn--primary {
+    background: var(--gold-text);
+    color: var(--on-gold);
+    border-color: var(--gold-text);
+}
+html.dark .calc-card-act-btn {
+    background: var(--surface-sunk);
+    color: var(--ink-2);
+    border-color: var(--line-strong);
+}
+html.dark #calcHighRiskNotice {
+    background: rgba(159, 18, 57, .22);
+    border-color: rgba(251, 113, 133, .42);
+    color: #FECDD3;
+}
+html.dark #calcExtremeNotice {
+    background: rgba(180, 83, 9, .22);
+    border-color: rgba(251, 191, 36, .42);
+    color: #FDE68A;
+}
+html.dark #emptyStateMessage { color: var(--ink-2); }
+html.dark .site-footer {
+    background: var(--surface);
+    border-color: var(--line);
+}
+html.dark .footer-disclaimer {
+    background: var(--gold-tint);
+    border-color: rgba(212, 173, 125, .28);
+    color: var(--ink-2);
+}
+html.dark .bento-entry-btn {
+    background: var(--surface-sunk);
+    border-color: var(--line);
+    color: var(--ink);
+}
+html.dark .bento-stat-chip {
+    background: var(--surface-sunk);
+    color: var(--ink-2);
+    border-color: var(--line);
+}
+html.dark .bento-hero-trust {
+    background: var(--surface-sunk);
+    border-color: var(--line);
+    color: var(--ink-2);
+}
+html.dark .load-more-btn {
+    box-shadow: 0 4px 16px -6px rgba(0, 0, 0, .45);
+}

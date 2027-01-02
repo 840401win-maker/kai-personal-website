@@ -160,7 +160,7 @@
                     <span>關於 Kai</span>
                 </button>
 
-                <button id="themeToggle" aria-label="切換深淺模式" class="nav-icon-btn hidden" hidden>
+                <button id="themeToggle" type="button" onclick="toggleTheme()" aria-label="切換深淺模式" aria-pressed="false" title="切換護眼深色／溫暖淺色模式" class="nav-icon-btn">
                     <span id="themeIcon" class="theme-icon" aria-hidden="true"><svg class="ico"><use href="#i-moon"/></svg></span>
                 </button>
             </div>
@@ -193,9 +193,9 @@
                     </p>
 
                     <div class="profile-badges">
-                        <span class="hero-chip">臨床經驗 9 年（2017–2026）</span>
+                        <span class="hero-chip">臨床經驗 9 年+（2017–2027）</span>
                         <span class="hero-chip">113 &amp; 114 年薪百萬達成</span>
-                        <span class="hero-chip">30 歲 16 張心路圖文全典藏</span>
+                        <span class="hero-chip">52 篇護理理財實戰全典藏</span>
                         <span class="hero-chip">2030 Model Y 目標中</span>
                     </div>
 
@@ -275,6 +275,11 @@
                     </div>
 
                     <div class="browse-tools">
+                        <button type="button" id="cmdkTriggerBtn" class="browse-action cmdk-trigger-btn" onclick="openCmdkModal()" aria-label="開啟情境找文與快速指令面板" title="情境找文（快捷鍵 Ctrl+K / ⌘K）">
+                            <svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg>
+                            <span>情境找文</span>
+                            <kbd class="cmdk-kbd num" aria-hidden="true">⌘K</kbd>
+                        </button>
                         <button type="button" id="bookmarksFilter" class="browse-action" aria-pressed="false" onclick="toggleBookmarksFilter()"><svg class="ico" aria-hidden="true"><use href="#i-bookmark"/></svg> 收藏（<span id="bookmarkTotal" class="num">0</span>）</button>
                         <span class="note-text">閱讀進度與收藏僅儲存於當前瀏覽器</span>
                     </div>
@@ -287,6 +292,14 @@
         <!-- 5. 文章卡片牆 (Blog Posts Grid) -->
         <div id="resultsStatus" role="status" aria-live="polite" class="sr-only"></div>
         <div id="postsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <div id="loadMoreWrap" class="load-more-wrap hidden">
+            <p id="loadMoreStatus" class="load-more-status num"></p>
+            <button type="button" id="loadMoreBtn" onclick="loadMorePosts()" class="load-more-btn">
+                <span>顯示更多文章</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </button>
+        </div>
 
         <div id="emptyState" class="hidden text-center py-16 space-y-3">
             <svg class="ico mx-auto text-slate-300" style="width:40px;height:40px;" aria-hidden="true"><use href="#i-folder-open"/></svg>
@@ -318,7 +331,7 @@
             </div>
 
             <div class="footer-row">
-                <p>© <span id="adminTrigger" class="admin-trigger num">2026</span> Kai | 護理生活 &amp; 理財投資 (@kai.nursing_life). All rights reserved.</p>
+                <p>© <span id="adminTrigger" class="admin-trigger num">2027</span> Kai | 護理生活 &amp; 理財投資 (@kai.nursing_life). All rights reserved.</p>
                 <div class="footer-links">
                     <a href="https://www.instagram.com/kai.nursing_life" target="_blank" rel="noopener noreferrer">
                         <svg class="ico" aria-hidden="true"><use href="#i-instagram"/></svg> IG @kai.nursing_life
@@ -763,6 +776,24 @@
         </button>
     </div>
 
+    <!-- Command-K 情境找文指令面板 (v3.0) -->
+    <div id="cmdkModal" role="dialog" aria-modal="true" aria-labelledby="cmdkTitle" onclick="if(event.target === this) closeCmdkModal()" class="cmdk-overlay fixed inset-0 z-50 flex items-start justify-center opacity-0 pointer-events-none transition-opacity duration-200">
+        <div class="cmdk-dialog" role="document">
+            <h2 id="cmdkTitle" class="sr-only">情境找文與快速搜尋</h2>
+            <div class="cmdk-header">
+                <svg class="ico cmdk-search-ico" aria-hidden="true"><use href="#i-search"/></svg>
+                <input id="cmdkInput" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="cmdkResults" placeholder="輸入關鍵字（如：公職、夜班、0050、正2、新人、年薪百萬）..." oninput="renderCmdkResults(this.value)" onkeydown="handleCmdkKeydown(event)" class="cmdk-input">
+                <button type="button" class="cmdk-esc-btn" onclick="closeCmdkModal()" aria-label="關閉情境找文">ESC</button>
+            </div>
+            <div id="cmdkResults" role="listbox" aria-label="搜尋結果與情境捷徑" class="cmdk-body"></div>
+            <div class="cmdk-footer">
+                <span><kbd>↑</kbd><kbd>↓</kbd> 選擇</span>
+                <span><kbd>Enter</kbd> 開啟</span>
+                <span><kbd>Esc</kbd> 關閉</span>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -842,6 +873,9 @@
 
         function setYearFilter(year) {
             currentYear = year || 'all';
+            if (typeof visiblePostLimit === 'number') {
+                visiblePostLimit = (typeof DEFAULT_VISIBLE_POSTS === 'number') ? DEFAULT_VISIBLE_POSTS : 12;
+            }
             renderPosts();
         }
 
@@ -1079,14 +1113,35 @@
             renderPosts();
         });
 
-        function setThemeIcon() {
+        function setThemeIcon(isDark) {
             const holder = document.getElementById('themeIcon');
-            if (holder) holder.innerHTML = '<svg class="ico"><use href="#i-moon"/></svg>';
+            if (holder) holder.innerHTML = `<svg class="ico"><use href="#i-${isDark ? 'sun' : 'moon'}"/></svg>`;
+            const btn = document.getElementById('themeToggle');
+            if (btn) {
+                btn.setAttribute('aria-pressed', String(Boolean(isDark)));
+                btn.setAttribute('title', isDark ? '切換回溫暖淺色模式' : '切換護眼深色模式');
+                btn.setAttribute('aria-label', isDark ? '切換為淺色模式' : '切換為深色模式');
+            }
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute('content', isDark ? '#151412' : '#F8F7F4');
         }
 
         function initTheme() {
-            document.documentElement.classList.remove('dark');
-            setThemeIcon(false);
+            const saved = (typeof readStoredPreference === 'function') ? readStoredPreference('kai_theme') : null;
+            const isDark = saved === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            setThemeIcon(isDark);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            if (typeof writeStoredPreference === 'function') {
+                writeStoredPreference('kai_theme', isDark ? 'dark' : 'light');
+            }
+            setThemeIcon(isDark);
+            if (typeof showToast === 'function') {
+                showToast(isDark ? '已切換為夜班護眼深色模式' : '已切換回溫暖紙感淺色模式');
+            }
         }
 
         const subTagsMap = {
@@ -1099,6 +1154,9 @@
         function setCategory(cat) {
             currentCategory = cat;
             currentSubTag = 'all';
+            if (typeof visiblePostLimit === 'number') {
+                visiblePostLimit = (typeof DEFAULT_VISIBLE_POSTS === 'number') ? DEFAULT_VISIBLE_POSTS : 12;
+            }
 
             document.querySelectorAll('.cat-btn').forEach(btn => {
                 btn.className = 'cat-btn';
@@ -1118,15 +1176,46 @@
             renderPosts();
         }
 
+        function computeDynamicSubTags(category) {
+            if (!Array.isArray(postsData) || postsData.length === 0) {
+                return subTagsMap[category] || subTagsMap.all;
+            }
+            const counts = new Map();
+            const isReadableTag = (tag) => {
+                const t = String(tag || '').trim();
+                if (!t || t === '#全部') return false;
+                return /[\u4e00-\u9fff]/.test(t) || /^#(etf|modely|n[1-4]|icu)/i.test(t);
+            };
+            postsData.forEach(post => {
+                if (category !== 'all' && post.category !== category) return;
+                if (!Array.isArray(post.tags)) return;
+                post.tags.forEach(rawTag => {
+                    const tag = String(rawTag || '').trim();
+                    if (!isReadableTag(tag)) return;
+                    counts.set(tag, (counts.get(tag) || 0) + 1);
+                });
+            });
+            const top = Array.from(counts.entries())
+                .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'zh-Hant'))
+                .slice(0, 8)
+                .map(([tag]) => tag);
+            if (top.length === 0) return subTagsMap[category] || subTagsMap.all;
+            if (currentSubTag && currentSubTag !== 'all' && !top.includes(currentSubTag)) {
+                top.push(currentSubTag);
+            }
+            return ['#全部', ...top];
+        }
+
         function renderSubTags() {
             const container = document.getElementById('subTagsContainer');
-            const tags = subTagsMap[currentCategory] || subTagsMap.all;
-            
+            if (!container) return;
+            const tags = computeDynamicSubTags(currentCategory);
+
             container.innerHTML = tags.map(tag => {
                 const tagVal = tag === '#全部' ? 'all' : tag;
                 const isActive = currentSubTag === tagVal;
                 return `
-                    <button onclick="setSubTag('${escapeHtml(tagVal)}')" aria-pressed="${isActive}" class="tag-btn">
+                    <button type="button" onclick="setSubTag('${escapeHtml(tagVal)}')" aria-pressed="${isActive}" class="tag-btn">
                         ${escapeHtml(tag)}
                     </button>
                 `;
@@ -1135,6 +1224,9 @@
 
         function setSubTag(tag) {
             currentSubTag = tag;
+            if (typeof visiblePostLimit === 'number') {
+                visiblePostLimit = (typeof DEFAULT_VISIBLE_POSTS === 'number') ? DEFAULT_VISIBLE_POSTS : 12;
+            }
             renderSubTags();
             renderPosts();
         }
@@ -1162,28 +1254,37 @@
             {
                 id: 'nursing-journey',
                 category: 'nursing',
-                title: '臨床護理 9 年成長與公職心路',
+                title: '護理職涯與公職新人實戰',
                 badge: '護理職涯系列', icon: 'heart-pulse', theme: 'nursing',
-                desc: '從 22 歲國北護畢業低空飛過，到公職護理師與臨床教師的 9 年實戰歷程與 30 歲圖文全典藏。',
+                desc: '公職備考、新人適應、N2–N4 進階歷程與 30 歲圖文全典藏，陪你走穩臨床每一步。',
                 match: (p) => p.category === 'nursing'
             },
             {
                 id: 'million-salary',
                 category: 'finance',
-                title: '護理師年薪百萬與薪資記帳實戰',
+                title: '護理師薪資透明與年薪百萬',
                 badge: '百萬年薪系列', icon: 'wallet', theme: 'finance',
-                desc: '真實公開公職護理師夜班津貼、考績獎金結構與 113–114 連續兩年達成年薪百萬的記帳系統。',
+                desc: '113–114 年薪百萬真實結構公開、夜班津貼拆解、年度結算與記帳心法整理。',
                 match: (p) => p.category === 'finance'
             },
             {
                 id: 'model-y-2030',
                 category: 'invest',
-                title: '2030 Model Y 圓夢與指數化存股計畫',
+                title: 'ETF 指數投資與 2030 Model Y',
                 badge: '圓夢投資系列', icon: 'trending-up', theme: 'invest',
-                desc: '不盯盤的醫療人員理財法：結合大盤指數 ETF 定期定額、資產配置與 2030 特斯拉圓夢藍圖。',
+                desc: '0050／正 2／美股 ETF 投資演進史與不盯盤存股圓夢藍圖，穩健累積長期資產。',
                 match: (p) => p.category === 'invest'
             }
         ];
+
+        function filterSeriesAndScroll(category) {
+            setCategory(category);
+            const target = document.querySelector('.browse-header-wrap') || document.getElementById('postsGrid');
+            if (target && typeof target.scrollIntoView === 'function') {
+                const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+            }
+        }
 
         function renderSeriesSpotlight() {
             const grid = document.getElementById('seriesSpotlightGrid');
@@ -1198,11 +1299,27 @@
                     .filter(p => series.match(p))
                     .sort((a, b) => new Date(b.date) - new Date(a.date));
                 const count = seriesPosts.length;
-                const leadPost = seriesPosts.find(p => p.featured) || seriesPosts[0];
+                const featuredPicks = [
+                    ...seriesPosts.filter(p => p.featured),
+                    ...seriesPosts.filter(p => !p.featured)
+                ].slice(0, 2);
+                const leadPost = featuredPicks[0];
                 const isActive = currentCategory === series.category;
                 const safeLeadId = leadPost ? sanitizePostId(leadPost.id) : '';
                 const safeLeadTitle = leadPost ? escapeHtml(leadPost.title) : '';
                 const idxNum = String(idx + 1).padStart(2, '0');
+                const picksHtml = featuredPicks.length > 0 ? `
+                    <ul class="series-card-picks" aria-label="${escapeHtml(series.title)} 精選代表作">
+                        ${featuredPicks.map(p => `
+                            <li>
+                                <button type="button" class="series-pick-link" onclick="openPostModal('${sanitizePostId(p.id)}')" title="${escapeHtml(p.title)}">
+                                    <span class="series-pick-dot" aria-hidden="true"></span>
+                                    <span class="series-pick-title">${escapeHtml(p.title)}</span>
+                                </button>
+                            </li>
+                        `).join('')}
+                    </ul>
+                ` : '';
 
                 return `
                     <div data-theme="${series.theme}" class="series-card ${isActive ? 'series-card-active' : ''}" role="region" aria-label="${escapeHtml(series.title)}">
@@ -1213,10 +1330,11 @@
                             </div>
                             <span class="series-card-count num">共 ${count} 篇筆記</span>
                         </div>
-                        <h3 class="series-card-title" onclick="setCategory('${escapeHtml(series.category)}')">${escapeHtml(series.title)}</h3>
+                        <h3 class="series-card-title" onclick="filterSeriesAndScroll('${escapeHtml(series.category)}')">${escapeHtml(series.title)}</h3>
                         <p class="series-card-desc">${escapeHtml(series.desc)}</p>
+                        ${picksHtml}
                         <div class="series-card-actions">
-                            <button type="button" onclick="setCategory('${escapeHtml(currentCategory === series.category ? 'all' : series.category)}')" aria-pressed="${isActive}" class="series-filter-btn ${isActive ? 'series-filter-btn-active' : ''}">
+                            <button type="button" onclick="filterSeriesAndScroll('${escapeHtml(currentCategory === series.category ? 'all' : series.category)}')" aria-pressed="${isActive}" class="series-filter-btn ${isActive ? 'series-filter-btn-active' : ''}">
                                 <svg class="ico" aria-hidden="true"><use href="#i-${isActive ? 'check' : 'filter'}"/></svg> ${isActive ? '目前篩選中' : '篩選本系列'}
                             </button>
                             ${leadPost ? `
@@ -1228,6 +1346,14 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        const DEFAULT_VISIBLE_POSTS = 12;
+        let visiblePostLimit = DEFAULT_VISIBLE_POSTS;
+
+        function loadMorePosts() {
+            visiblePostLimit += DEFAULT_VISIBLE_POSTS;
+            renderPosts();
         }
 
         function renderPosts() {
@@ -1271,9 +1397,13 @@
                 resultsStatus.textContent = filtered.length > 0 ? `${showOnlyBookmarks ? '收藏中' : ''}找到 ${filtered.length} 篇文章` : (showOnlyBookmarks ? '收藏中沒有符合條件的文章' : '沒有符合條件的文章');
             }
 
+            const loadMoreWrap = document.getElementById('loadMoreWrap');
+            const loadMoreStatus = document.getElementById('loadMoreStatus');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
             if (filtered.length === 0) {
                 grid.innerHTML = '';
                 emptyState.classList.remove('hidden');
+                if (loadMoreWrap && loadMoreWrap.classList) loadMoreWrap.classList.add('hidden');
                 if (pendingRouteId) tryResolvePendingRoute();
                 return;
             }
@@ -1343,21 +1473,6 @@
                                     <svg class="ico" aria-hidden="true"><use href="#i-bookmark"/></svg>
                                 </button>
                             </div>
-
-                            <div class="absolute bottom-3 left-3 flex items-center gap-2 z-10">
-                                <span class="media-badge">
-                                    <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> ${safeReadTime}
-                                </span>
-                                ${imageCount > 1 ? `
-                                    <span class="media-badge">
-                                        <svg class="ico" aria-hidden="true"><use href="#i-image"/></svg> <span class="num">${imageCount}</span> 張圖文典藏
-                                    </span>
-                                ` : (isDeepLongform ? `
-                                    <span class="media-badge">
-                                        <svg class="ico" aria-hidden="true"><use href="#i-book-open"/></svg> 深度專文
-                                    </span>
-                                ` : '')}
-                            </div>
                         </div>
 
                         <div class="post-card-body">
@@ -1365,6 +1480,8 @@
                                 <div class="post-card-meta">
                                     <span class="post-cat"><svg class="ico" aria-hidden="true"><use href="#i-${catIcon}"/></svg> ${catName}</span>
                                     <span class="post-card-date num"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> ${safeDate}</span>
+                                    ${safeReadTime ? `<span class="post-meta-sep" aria-hidden="true">·</span><span class="post-meta-item num"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>${safeReadTime}</span>` : ''}
+                                    ${imageCount > 1 ? `<span class="post-meta-format num"><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg>${imageCount} 張圖文</span>` : (isDeepLongform ? `<span class="post-meta-format"><svg class="ico" aria-hidden="true"><use href="#i-book-open"/></svg>深度專文</span>` : '')}
                                     ${progBadgeHtml}
                                 </div>
 
@@ -1430,9 +1547,24 @@
                     `;
                     return headerHtml + items.map(post => renderPostCard(post, cardIdx++, y)).join('');
                 }).join('');
+                if (loadMoreWrap && loadMoreWrap.classList) loadMoreWrap.classList.add('hidden');
             } else {
                 const pickYear = activeYear !== 'all' ? activeYear : null;
-                grid.innerHTML = filtered.map((post, idx) => renderPostCard(post, idx, pickYear)).join('');
+                const pageLimit = (typeof visiblePostLimit === 'number' && visiblePostLimit > 0) ? visiblePostLimit : 12;
+                const shouldPaginate = !searchQuery && !showOnlyBookmarks && filtered.length > pageLimit;
+                const visibleItems = shouldPaginate ? filtered.slice(0, pageLimit) : filtered;
+                grid.innerHTML = visibleItems.map((post, idx) => renderPostCard(post, idx, pickYear)).join('');
+                if (loadMoreWrap && loadMoreWrap.classList) {
+                    if (shouldPaginate) {
+                        const remaining = filtered.length - visibleItems.length;
+                        loadMoreWrap.classList.remove('hidden');
+                        if (loadMoreStatus) loadMoreStatus.textContent = `已顯示 ${visibleItems.length} / ${filtered.length} 篇文章`;
+                        const btnSpan = loadMoreBtn && loadMoreBtn.querySelector ? loadMoreBtn.querySelector('span') : null;
+                        if (btnSpan) btnSpan.textContent = `顯示更多文章（還有 ${remaining} 篇）`;
+                    } else {
+                        loadMoreWrap.classList.add('hidden');
+                    }
+                }
             }
 
             // Phase 2B-2: Independent Article URL — renderPosts() 每次被呼叫都代表 postsData
@@ -2515,9 +2647,250 @@
             document.getElementById('modalBody').scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
         }
 
+        // ================= v3.0: Command-K 情境找文指令面板 =================
+        let cmdkActiveIndex = 0;
+        let cmdkItems = [];
+
+        const CMDK_SCENARIOS = [
+            {
+                id: 'newbie',
+                kicker: '新人路線',
+                title: '剛進臨床的新人實戰包',
+                desc: '從低血糖崩潰到 N2 與公職備考',
+                icon: 'heart-pulse',
+                theme: 'nursing'
+            },
+            {
+                id: 'salary',
+                kicker: '薪資透明',
+                title: '護理師年薪百萬結構',
+                desc: '113 & 114 實領津貼與獎金拆解',
+                icon: 'wallet',
+                theme: 'finance'
+            },
+            {
+                id: 'etf',
+                kicker: '投資演進',
+                title: '0050 正 2 與美股 ETF',
+                desc: '篩選投資專欄的長期配置筆記',
+                icon: 'trending-up',
+                theme: 'invest'
+            },
+            {
+                id: 'calc',
+                kicker: '互動工具',
+                title: '夜班津貼與存股試算器',
+                desc: '一鍵試算複利並生成 IG 圖卡',
+                icon: 'calculator',
+                theme: 'gold'
+            }
+        ];
+
+        function openCmdkModal() {
+            const modal = document.getElementById('cmdkModal');
+            const input = document.getElementById('cmdkInput');
+            if (!modal) return;
+            if (typeof moveFocusIntoModal === 'function') moveFocusIntoModal('cmdkModal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            if (input) {
+                input.value = '';
+                renderCmdkResults('');
+                requestAnimationFrame(() => input.focus({ preventScroll: true }));
+            } else {
+                renderCmdkResults('');
+            }
+        }
+
+        function closeCmdkModal(options = {}) {
+            const modal = document.getElementById('cmdkModal');
+            if (!modal || modal.classList.contains('opacity-0')) return;
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            if (!options.skipRestoreFocus && typeof restoreFocusAfterModalClose === 'function') {
+                restoreFocusAfterModalClose();
+            }
+        }
+
+        function runCmdkScenario(id) {
+            closeCmdkModal({ skipRestoreFocus: true });
+            if (id === 'newbie') {
+                openPostModal('ig-2026-12-15');
+            } else if (id === 'salary') {
+                openPostModal('post-salary100');
+            } else if (id === 'etf') {
+                const input = document.getElementById('searchInput');
+                if (input) input.value = 'ETF';
+                showOnlyBookmarks = false;
+                if (typeof currentYear !== 'undefined') currentYear = 'all';
+                setCategory('invest');
+                const target = document.querySelector('.browse-header-wrap') || document.getElementById('postsGrid');
+                if (target && typeof target.scrollIntoView === 'function') {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            } else if (id === 'calc') {
+                openCalcModal();
+            }
+        }
+
+        function executeCmdkItem(index) {
+            const item = cmdkItems[index];
+            if (!item) return;
+            if (item.type === 'scenario') {
+                runCmdkScenario(item.id);
+            } else if (item.type === 'post') {
+                closeCmdkModal({ skipRestoreFocus: true });
+                openPostModal(item.id);
+            }
+        }
+
+        function updateCmdkActiveHighlight() {
+            const container = document.getElementById('cmdkResults');
+            if (!container) return;
+            const els = container.querySelectorAll('[data-cmdk-idx]');
+            els.forEach(el => {
+                const active = Number(el.getAttribute('data-cmdk-idx')) === cmdkActiveIndex;
+                el.classList.toggle('is-active', active);
+                el.setAttribute('aria-selected', String(active));
+                if (active && typeof el.scrollIntoView === 'function') {
+                    el.scrollIntoView({ block: 'nearest' });
+                }
+            });
+        }
+
+        function renderCmdkResults(rawQuery) {
+            const container = document.getElementById('cmdkResults');
+            if (!container) return;
+            const q = String(rawQuery || '').trim().toLowerCase();
+            cmdkItems = [];
+            cmdkActiveIndex = 0;
+
+            if (!q) {
+                const topPicks = (Array.isArray(postsData) ? postsData : [])
+                    .filter(p => p.featured)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))
+                    .slice(0, 3);
+
+                const scenarioHtml = CMDK_SCENARIOS.map((s) => {
+                    const idx = cmdkItems.length;
+                    cmdkItems.push({ type: 'scenario', id: s.id });
+                    return `
+                        <button type="button" role="option" data-cmdk-idx="${idx}" aria-selected="${idx === 0}" data-theme="${s.theme}" class="cmdk-shortcut-card ${idx === 0 ? 'is-active' : ''}" onmouseenter="cmdkActiveIndex=${idx};updateCmdkActiveHighlight();" onclick="executeCmdkItem(${idx})">
+                            <span class="cmdk-shortcut-icon"><svg class="ico" aria-hidden="true"><use href="#i-${s.icon}"/></svg></span>
+                            <span class="cmdk-shortcut-text">
+                                <span class="cmdk-shortcut-kicker">${escapeHtml(s.kicker)}</span>
+                                <span class="cmdk-shortcut-title">${escapeHtml(s.title)}</span>
+                                <span class="cmdk-shortcut-desc">${escapeHtml(s.desc)}</span>
+                            </span>
+                        </button>
+                    `;
+                }).join('');
+
+                const picksHtml = topPicks.map(p => {
+                    const idx = cmdkItems.length;
+                    const safeId = sanitizePostId(p.id);
+                    const catLabel = p.category === 'nursing' ? '護理' : (p.category === 'finance' ? '理財' : '投資');
+                    cmdkItems.push({ type: 'post', id: safeId });
+                    return `
+                        <button type="button" role="option" data-cmdk-idx="${idx}" aria-selected="false" data-theme="${escapeHtml(p.category || 'neutral')}" class="cmdk-result-item" onmouseenter="cmdkActiveIndex=${idx};updateCmdkActiveHighlight();" onclick="executeCmdkItem(${idx})">
+                            <span class="cmdk-result-cat">${catLabel}</span>
+                            <span class="cmdk-result-title">${escapeHtml(p.title)}</span>
+                            <span class="cmdk-result-date num">${escapeHtml(p.date || '')}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="cmdk-section-label">四大情境捷徑</div>
+                    <div class="cmdk-shortcuts-grid">${scenarioHtml}</div>
+                    ${picksHtml ? `<div class="cmdk-section-label">年度精選代表作</div><div class="cmdk-results-list">${picksHtml}</div>` : ''}
+                `;
+                return;
+            }
+
+            const terms = q.split(/\s+/).filter(Boolean);
+            const scored = (Array.isArray(postsData) ? postsData : []).map(post => {
+                const title = String(post.title || '').toLowerCase();
+                const tags = Array.isArray(post.tags) ? post.tags.join(' ').toLowerCase() : '';
+                const summary = String(post.summary || '').toLowerCase();
+                const highlights = Array.isArray(post.highlights) ? post.highlights.join(' ').toLowerCase() : '';
+                const date = String(post.date || '').toLowerCase();
+                let score = 0;
+                for (const term of terms) {
+                    let matchedTerm = false;
+                    if (title.includes(term)) { score += 5; matchedTerm = true; }
+                    if (tags.includes(term)) { score += 3; matchedTerm = true; }
+                    if (summary.includes(term)) { score += 2; matchedTerm = true; }
+                    if (highlights.includes(term)) { score += 2; matchedTerm = true; }
+                    if (date.includes(term)) { score += 1; matchedTerm = true; }
+                    if (!matchedTerm) return { post, score: 0 };
+                }
+                if (post.featured) score += 0.5;
+                return { post, score };
+            }).filter(x => x.score > 0)
+              .sort((a, b) => (b.score - a.score) || (new Date(b.post.date) - new Date(a.post.date)))
+              .slice(0, 8);
+
+            if (scored.length === 0) {
+                container.innerHTML = `
+                    <div class="cmdk-empty">
+                        <p>找不到符合「<strong>${escapeHtml(rawQuery)}</strong>」的文章。</p>
+                        <p class="cmdk-empty-hint">試試搜尋：公職、新人、夜班、年薪百萬、0050、ETF、Model Y</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const listHtml = scored.map(({ post }, idx) => {
+                const safeId = sanitizePostId(post.id);
+                const catLabel = post.category === 'nursing' ? '護理' : (post.category === 'finance' ? '理財' : '投資');
+                cmdkItems.push({ type: 'post', id: safeId });
+                return `
+                    <button type="button" role="option" data-cmdk-idx="${idx}" aria-selected="${idx === 0}" data-theme="${escapeHtml(post.category || 'neutral')}" class="cmdk-result-item ${idx === 0 ? 'is-active' : ''}" onmouseenter="cmdkActiveIndex=${idx};updateCmdkActiveHighlight();" onclick="executeCmdkItem(${idx})">
+                        <span class="cmdk-result-cat">${catLabel}</span>
+                        <span class="cmdk-result-main">
+                            <span class="cmdk-result-title">${escapeHtml(post.title)}</span>
+                            <span class="cmdk-result-sub">${escapeHtml(String(post.summary || '').slice(0, 54))}</span>
+                        </span>
+                        <span class="cmdk-result-date num">${escapeHtml(post.date || '')}</span>
+                    </button>
+                `;
+            }).join('');
+            container.innerHTML = `
+                <div class="cmdk-section-label">找到 ${scored.length} 篇最相關文章</div>
+                <div class="cmdk-results-list">${listHtml}</div>
+            `;
+        }
+
+        function handleCmdkKeydown(e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeCmdkModal();
+                return;
+            }
+            if (!cmdkItems.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                cmdkActiveIndex = (cmdkActiveIndex + 1) % cmdkItems.length;
+                updateCmdkActiveHighlight();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                cmdkActiveIndex = (cmdkActiveIndex - 1 + cmdkItems.length) % cmdkItems.length;
+                updateCmdkActiveHighlight();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                executeCmdkItem(cmdkActiveIndex);
+            }
+        }
+
         function setupKeyboardAndTouchEvents() {
             setupArticleReadingControls();
             document.addEventListener('keydown', (e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    const cmdkEl = document.getElementById('cmdkModal');
+                    if (cmdkEl && !cmdkEl.classList.contains('opacity-0')) closeCmdkModal();
+                    else openCmdkModal();
+                    return;
+                }
                 if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
                 if (e.key !== 'Escape') {
                     const modal = document.getElementById('postModal');
@@ -2535,6 +2908,7 @@
                 }
 
                 // Phase 2C-1: Escape 應能關閉目前開啟的任何一個 Modal（包含動態掛載之創作者中心與安全登入框）
+                const cmdkModalEl = document.getElementById('cmdkModal');
                 const postModalEl = document.getElementById('postModal');
                 const lightboxEl = document.getElementById('imageLightbox');
                 const aboutModalEl = document.getElementById('aboutModal');
@@ -2542,7 +2916,9 @@
                 const creatorStudioModalEl = document.getElementById('creatorStudioModal');
                 const loginModalEl = document.getElementById('loginModal');
 
-                if (lightboxEl && !lightboxEl.classList.contains('opacity-0')) {
+                if (cmdkModalEl && !cmdkModalEl.classList.contains('opacity-0')) {
+                    closeCmdkModal();
+                } else if (lightboxEl && !lightboxEl.classList.contains('opacity-0')) {
                     closeImageLightbox();
                 } else if (typeof isFullscreenImage !== 'undefined' && isFullscreenImage) {
                     toggleFullscreenImage();
@@ -3459,6 +3835,9 @@
         function resetFilters() {
             showOnlyBookmarks = false;
             if (typeof currentYear !== 'undefined') currentYear = 'all';
+            if (typeof visiblePostLimit === 'number') {
+                visiblePostLimit = (typeof DEFAULT_VISIBLE_POSTS === 'number') ? DEFAULT_VISIBLE_POSTS : 12;
+            }
             document.getElementById('searchInput').value = '';
             setCategory('all');
         }
