@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="scroll-smooth">
+<html lang="zh-TW" class="scroll-smooth dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#F8F7F4">
+    <meta name="theme-color" content="#0F0E0B">
     <title>Kai | 護理生活 & 理財投資筆記 (@kai.nursing_life)</title>
     
     <!-- SEO Standard Meta Tags (P1 Item) -->
@@ -48,7 +48,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..700&family=Noto+Serif+TC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+TC:wght@300..700&family=Noto+Serif+TC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
     <!-- Firebase (CDN 版本) — 初始化邏輯已搬移至 js/firebase.js -->
 
@@ -170,6 +170,15 @@
     <!-- 3. Header 個人形象看板 (Profile Header) -->
     <header id="profileHeader" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
         <div id="profileHeaderCard" class="hero-card">
+            <span class="arch-corner arch-corner--tl" aria-hidden="true"></span>
+            <span class="arch-corner arch-corner--tr" aria-hidden="true"></span>
+            <span class="arch-corner arch-corner--bl" aria-hidden="true"></span>
+            <span class="arch-corner arch-corner--br" aria-hidden="true"></span>
+            <div class="hero-exlibris" aria-hidden="true">
+                <span class="exlibris-line"></span>
+                <span class="exlibris-stamp">EX LIBRIS · KAI ARCHIVAL LIBRARY · EST. 2017</span>
+                <span class="exlibris-line"></span>
+            </div>
             <div class="profile-header-layout">
                 <div class="hero-avatar group cursor-pointer" onclick="openAboutModal()">
                     <div class="profile-avatar-ring">
@@ -182,7 +191,7 @@
 
                 <div class="hero-body">
                     <div class="hero-titlerow">
-                        <h1 class="profile-title">Kai｜護理生活 &amp; 理財投資</h1>
+                        <h1 class="profile-title">Kai｜<span class="inline-block whitespace-nowrap">護理生活</span> &amp; <span class="inline-block whitespace-nowrap">理財投資</span></h1>
                         <a href="https://www.instagram.com/kai.nursing_life" target="_blank" rel="noopener noreferrer" class="hero-ig">
                             <svg class="ico" aria-hidden="true"><use href="#i-instagram"/></svg> @kai.nursing_life
                         </a>
@@ -220,6 +229,31 @@
 
     <!-- 4. 主功能區：主題系列專欄 + 分類選單 + 搜尋 + 排序 -->
     <main class="w-full min-w-0 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 flex-1">
+        <!-- 4.0 典藏精裝書櫃 (Archival Hardcover Bookshelf) -->
+        <section id="bookshelfSection" class="bookshelf-section" aria-labelledby="bookshelfHeading">
+            <div class="bookshelf-head">
+                <div class="bookshelf-head-left">
+                    <span class="bookshelf-kicker">EX LIBRIS · THE ARCHIVE VOLUMES</span>
+                    <h2 id="bookshelfHeading" class="bookshelf-title">
+                        <svg class="ico" aria-hidden="true"><use href="#i-book-open"/></svg>
+                        <span>典藏精裝書櫃</span>
+                    </h2>
+                </div>
+                <p class="bookshelf-subtitle">抽出一冊精裝筆記翻閱章節目錄，系統追蹤你的已讀進度</p>
+            </div>
+            <div class="bookshelf-stage">
+                <div id="bookshelfGrid" class="bookshelf-grid" role="list" aria-label="Kai 精裝典藏書冊"></div>
+                <div class="bookshelf-plank" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <!-- 古籍菱紋分隔 -->
+        <div class="archive-divider" aria-hidden="true">
+            <span class="archive-divider-line"></span>
+            <span class="archive-divider-diamond"></span>
+            <span class="archive-divider-line"></span>
+        </div>
+
         <!-- 4A. 新手路線引導（3 部曲導讀） -->
         <aside class="mb-4" aria-label="新讀者入門路線">
             <div class="starter-guide-bar">
@@ -794,6 +828,20 @@
         </div>
     </div>
 
+    <!-- Book Drawer Modal: 書籍扉頁與章節目錄 (v4.0 Phase 1) -->
+    <div id="bookDrawerModal" role="dialog" aria-modal="true" aria-labelledby="bookDrawerTitle" onclick="if(event.target === this) closeBookDrawer()" class="book-drawer-overlay fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200">
+        <div class="book-drawer-dialog" role="document">
+            <div class="book-drawer-topbar">
+                <span id="bookDrawerVolLabel" class="book-drawer-vol">VOL. I · ARCHIVAL EDITION</span>
+                <button type="button" class="book-drawer-close" onclick="closeBookDrawer()" aria-label="闔上此書並返回書櫃">
+                    <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
+                    <span>闔上書冊</span>
+                </button>
+            </div>
+            <div id="bookDrawerContent" class="book-drawer-body"></div>
+        </div>
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1119,16 +1167,16 @@
             const btn = document.getElementById('themeToggle');
             if (btn) {
                 btn.setAttribute('aria-pressed', String(Boolean(isDark)));
-                btn.setAttribute('title', isDark ? '切換回溫暖淺色模式' : '切換護眼深色模式');
-                btn.setAttribute('aria-label', isDark ? '切換為淺色模式' : '切換為深色模式');
+                btn.setAttribute('title', isDark ? '切換為溫暖羊皮紙書房' : '切換為古典夜光檔案館');
+                btn.setAttribute('aria-label', isDark ? '切換為溫暖羊皮紙書房' : '切換為古典夜光檔案館');
             }
             const metaTheme = document.querySelector('meta[name="theme-color"]');
-            if (metaTheme) metaTheme.setAttribute('content', isDark ? '#151412' : '#F8F7F4');
+            if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0F0E0B' : '#F3EDE0');
         }
 
         function initTheme() {
             const saved = (typeof readStoredPreference === 'function') ? readStoredPreference('kai_theme') : null;
-            const isDark = saved === 'dark';
+            const isDark = saved ? saved === 'dark' : true;
             document.documentElement.classList.toggle('dark', isDark);
             setThemeIcon(isDark);
         }
@@ -1140,7 +1188,7 @@
             }
             setThemeIcon(isDark);
             if (typeof showToast === 'function') {
-                showToast(isDark ? '已切換為夜班護眼深色模式' : '已切換回溫暖紙感淺色模式');
+                showToast(isDark ? '已切換至古典夜光檔案館' : '已切換至溫暖羊皮紙書房');
             }
         }
 
@@ -1348,6 +1396,254 @@
             }).join('');
         }
 
+        // ================= v4.0 Phase 1: 典藏精裝書櫃 & 章節目錄抽屜 =================
+        const ARCHIVE_BOOKS = [
+            {
+                id: 'vol-nursing',
+                vol: 'VOL. I',
+                roman: 'I',
+                title: '臨床與公職生存指南',
+                subtitle: 'Clinical & Civil Service',
+                theme: 'emerald',
+                category: 'nursing',
+                cover: '/assets/covers/cover-9years.webp',
+                preface: '收錄從國北護畢業踏入臨床、熬過低血糖交班日、備考公職護理師到晉升 N4 暨臨床教師的真實紀錄。',
+                filter: (p) => p.category === 'nursing',
+                chapters: [
+                    { code: 'Ch. 01', title: '新人臨床與公職備考', match: (p) => /公職|新人|N2|學妹|實習|備考|約聘/i.test(`${p.title || ''} ${(p.tags || []).join(' ')}`) },
+                    { code: 'Ch. 02', title: '臨床思維與衛教實戰', match: (p) => /生命徵象|急診|衛教|急救|臨床|護病|檢查|學理/i.test(`${p.title || ''} ${(p.tags || []).join(' ')}`) },
+                    { code: 'Ch. 03', title: '9 年職涯與 30 歲心路典藏', match: () => true }
+                ]
+            },
+            {
+                id: 'vol-finance',
+                vol: 'VOL. II',
+                roman: 'II',
+                title: '護理師年薪百萬拆解',
+                subtitle: 'Salary & Wealth Ledger',
+                theme: 'burgundy',
+                category: 'finance',
+                cover: '/assets/covers/cover-salary100.webp',
+                preface: '透明公開 113–114 連續兩年年薪百萬的真實薪資結構、夜班津貼、年度獎金與資產累積記帳心法。',
+                filter: (p) => p.category === 'finance',
+                chapters: [
+                    { code: 'Ch. 01', title: '年薪百萬與薪資透明實錄', match: (p) => /年薪|薪資|收入|津貼|夜班|獎金/i.test(`${p.title || ''} ${(p.tags || []).join(' ')}`) },
+                    { code: 'Ch. 02', title: '資產累積與理財心法', match: () => true }
+                ]
+            },
+            {
+                id: 'vol-invest',
+                vol: 'VOL. III',
+                roman: 'III',
+                title: 'ETF 指數存股藍圖',
+                subtitle: 'Index Investing & 2030',
+                theme: 'navy',
+                category: 'invest',
+                cover: '/assets/covers/cover-modely.webp',
+                preface: '為輪班醫療人員設計的長期指數化投資紀錄：從 0050／006208、正 2、美股 ETF 到 2030 Model Y 圓夢藍圖。',
+                filter: (p) => p.category === 'invest',
+                chapters: [
+                    { code: 'Ch. 01', title: '市值型 ETF 與長期核心', match: (p) => /0050|006208|00923|市值|ETF|指數/i.test(`${p.title || ''} ${(p.tags || []).join(' ')}`) },
+                    { code: 'Ch. 02', title: '正 2、美股與策略演進', match: (p) => /正2|正 2|美股|槓桿|賣出|報酬|配置|戰隊/i.test(`${p.title || ''} ${(p.tags || []).join(' ')}`) },
+                    { code: 'Ch. 03', title: '2030 Model Y 與複利實踐', match: () => true }
+                ]
+            },
+            {
+                id: 'vol-anthology',
+                vol: 'VOL. IV',
+                roman: 'IV',
+                title: '年度代表作典藏誌',
+                subtitle: 'Annual Anthology 2024–2026',
+                theme: 'obsidian',
+                category: 'all',
+                cover: '/assets/covers/cover-ig-archive.webp',
+                preface: '彙整 2024–2026 每年度最推薦代表作與入門必讀地標篇，最適合第一次造訪檔案館的讀者作為起點。',
+                filter: (p) => {
+                    const landmarkIds = new Set(['post-9years', 'post-30years', 'ig-2024-10-09', 'post-salary100', 'post-modely', 'ig-2026-12-15']);
+                    return Boolean(p.featured) || landmarkIds.has(p.id);
+                },
+                chapters: [
+                    { code: 'Ch. 01', title: '2026–2024 年度最推薦', match: (p) => Boolean(p.featured) },
+                    { code: 'Ch. 02', title: '入門必讀核心地標', match: () => true }
+                ]
+            }
+        ];
+
+        function getBookStats(book) {
+            const seen = new Set();
+            const matched = (Array.isArray(postsData) ? postsData : [])
+                .filter(p => p && !seen.has(p.id) && book.filter(p) && (seen.add(p.id), true))
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            const progMap = (typeof userReadingProgress === 'object' && userReadingProgress) ? userReadingProgress : {};
+            const readCount = matched.filter(p => progMap[p.id] && progMap[p.id].percent >= 80).length;
+            const total = matched.length;
+            const percent = total > 0 ? Math.round((readCount / total) * 100) : 0;
+            return { posts: matched, total, readCount, percent, progMap };
+        }
+
+        function buildBookChapters(book, posts) {
+            const assigned = new Set();
+            return book.chapters.map(ch => {
+                const items = posts.filter(p => !assigned.has(p.id) && ch.match(p));
+                items.forEach(p => assigned.add(p.id));
+                return { code: ch.code, title: ch.title, items };
+            }).filter(ch => ch.items.length > 0);
+        }
+
+        function renderBookshelf() {
+            const grid = document.getElementById('bookshelfGrid');
+            if (!grid || !Array.isArray(postsData)) return;
+
+            grid.innerHTML = ARCHIVE_BOOKS.map(book => {
+                const { total, readCount, percent } = getBookStats(book);
+                const progressLabel = readCount > 0 ? `已讀 ${readCount}/${total}` : `共 ${total} 章`;
+                return `
+                    <div role="listitem" class="book-slot">
+                        <button type="button" class="book-card" data-book-theme="${escapeHtml(book.theme)}" onclick="openBookDrawer('${escapeHtml(book.id)}')" aria-label="抽出 ${escapeHtml(book.vol)}《${escapeHtml(book.title)}》（共 ${total} 章，${progressLabel}）">
+                            <span class="book-pages" aria-hidden="true"></span>
+                            <span class="book-cover">
+                                <span class="book-spine" aria-hidden="true">
+                                    <span class="book-spine-band"></span>
+                                    <span class="book-spine-roman">${escapeHtml(book.roman)}</span>
+                                    <span class="book-spine-band"></span>
+                                </span>
+                                <span class="book-face">
+                                    <span class="book-frame">
+                                        <span class="book-vol num">${escapeHtml(book.vol)}</span>
+                                        <span class="book-window">
+                                            <img src="${escapeHtml(book.cover)}" alt="" loading="eager" decoding="async" onerror="this.style.display='none'">
+                                        </span>
+                                        <span class="book-title">${escapeHtml(book.title)}</span>
+                                        <span class="book-subtitle">${escapeHtml(book.subtitle)}</span>
+                                        <span class="book-meta-row">
+                                            <span class="book-progress-track" aria-hidden="true">
+                                                <span class="book-progress-fill" style="width:${percent}%"></span>
+                                            </span>
+                                            <span class="book-count num">${progressLabel}</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openBookDrawer(bookId) {
+            const book = ARCHIVE_BOOKS.find(b => b.id === bookId);
+            const modal = document.getElementById('bookDrawerModal');
+            const label = document.getElementById('bookDrawerVolLabel');
+            const body = document.getElementById('bookDrawerContent');
+            if (!book || !modal || !body) return;
+
+            const { posts, total, readCount, percent, progMap } = getBookStats(book);
+            const chapters = buildBookChapters(book, posts);
+            const orderedPosts = chapters.flatMap(ch => ch.items);
+            const firstUnread = orderedPosts.find(p => !(progMap[p.id] && progMap[p.id].percent >= 80)) || orderedPosts[0];
+            const ctaLabel = readCount > 0 && readCount < total ? '續讀下一未讀章節' : '從第一章開始閱讀';
+
+            if (label) label.textContent = `${book.vol} · ${book.subtitle.toUpperCase()}`;
+
+            let serial = 0;
+            const chaptersHtml = chapters.map(ch => `
+                <section class="book-chapter-group">
+                    <div class="book-chapter-head">
+                        <span class="book-chapter-code">${escapeHtml(ch.code)}</span>
+                        <h4 class="book-chapter-title">${escapeHtml(ch.title)}</h4>
+                        <span class="book-chapter-count num">${ch.items.length} 篇</span>
+                    </div>
+                    <ul class="book-chapter-list">
+                        ${ch.items.map(p => {
+                            serial++;
+                            const pProg = progMap[p.id];
+                            const isRead = Boolean(pProg && pProg.percent >= 80);
+                            const numStr = String(serial).padStart(2, '0');
+                            const safeId = sanitizePostId(p.id);
+                            return `
+                                <li>
+                                    <button type="button" class="book-entry ${isRead ? 'is-read' : ''}" onclick="openPostFromBook('${safeId}')">
+                                        <span class="book-entry-num num">${isRead ? '✓' : numStr}</span>
+                                        <span class="book-entry-main">
+                                            <span class="book-entry-title">${escapeHtml(p.title)}</span>
+                                            <span class="book-entry-meta num">${escapeHtml(p.date || '')}${p.readTime ? ` · ${escapeHtml(p.readTime)}` : ''}${p.featured ? ' · 年度最推薦' : ''}</span>
+                                        </span>
+                                        <svg class="ico book-entry-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                                    </button>
+                                </li>
+                            `;
+                        }).join('')}
+                    </ul>
+                </section>
+            `).join('');
+
+            body.innerHTML = `
+                <div class="book-drawer-spread" data-book-theme="${escapeHtml(book.theme)}">
+                    <aside class="book-drawer-flyleaf">
+                        <div class="book-flyleaf-cover">
+                            <img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)} 封面" loading="lazy">
+                            <span class="book-flyleaf-vol">${escapeHtml(book.vol)}</span>
+                        </div>
+                        <span class="book-flyleaf-kicker">ARCHIVE EDITION · ${escapeHtml(book.subtitle)}</span>
+                        <h3 id="bookDrawerTitle" class="book-flyleaf-title">${escapeHtml(book.title)}</h3>
+                        <p class="book-flyleaf-preface">${escapeHtml(book.preface)}</p>
+                        <div class="book-flyleaf-progress">
+                            <div class="book-flyleaf-progress-row">
+                                <span>本書閱讀進度</span>
+                                <span class="num">${readCount} / ${total} 章（${percent}%）</span>
+                            </div>
+                            <div class="book-flyleaf-bar" aria-hidden="true">
+                                <span style="width:${percent}%"></span>
+                            </div>
+                        </div>
+                        <div class="book-flyleaf-actions">
+                            ${firstUnread ? `
+                                <button type="button" class="book-cta-primary" onclick="openPostFromBook('${sanitizePostId(firstUnread.id)}')">
+                                    <svg class="ico" aria-hidden="true"><use href="#i-book-open"/></svg>
+                                    <span>${ctaLabel}</span>
+                                </button>
+                            ` : ''}
+                            <button type="button" class="book-cta-secondary" onclick="filterFromBookDrawer('${escapeHtml(book.category)}')">
+                                <svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg>
+                                <span>在下方書庫篩選此系列</span>
+                            </button>
+                        </div>
+                    </aside>
+                    <div class="book-drawer-toc">
+                        <div class="book-toc-banner">
+                            <span class="book-toc-label">TABLE OF CONTENTS</span>
+                            <span class="book-toc-total num">共收錄 ${total} 篇典藏文章</span>
+                        </div>
+                        ${chaptersHtml}
+                    </div>
+                </div>
+            `;
+
+            if (typeof moveFocusIntoModal === 'function') moveFocusIntoModal('bookDrawerModal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            body.scrollTop = 0;
+        }
+
+        function closeBookDrawer(options = {}) {
+            const modal = document.getElementById('bookDrawerModal');
+            if (!modal || modal.classList.contains('opacity-0')) return;
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            if (!options.skipRestoreFocus && typeof restoreFocusAfterModalClose === 'function') {
+                restoreFocusAfterModalClose();
+            }
+        }
+
+        function openPostFromBook(postId) {
+            closeBookDrawer({ skipRestoreFocus: true });
+            openPostModal(postId);
+        }
+
+        function filterFromBookDrawer(category) {
+            closeBookDrawer({ skipRestoreFocus: true });
+            if (typeof filterSeriesAndScroll === 'function') filterSeriesAndScroll(category);
+            else setCategory(category);
+        }
+
         const DEFAULT_VISIBLE_POSTS = 12;
         let visiblePostLimit = DEFAULT_VISIBLE_POSTS;
 
@@ -1357,6 +1653,7 @@
         }
 
         function renderPosts() {
+            if (typeof renderBookshelf === 'function') renderBookshelf();
             if (typeof renderSeriesSpotlight === 'function') renderSeriesSpotlight();
             if (typeof renderYearFilterBar === 'function') renderYearFilterBar();
             const grid = document.getElementById('postsGrid');
@@ -2908,6 +3205,7 @@
                 }
 
                 // Phase 2C-1: Escape 應能關閉目前開啟的任何一個 Modal（包含動態掛載之創作者中心與安全登入框）
+                const bookDrawerEl = document.getElementById('bookDrawerModal');
                 const cmdkModalEl = document.getElementById('cmdkModal');
                 const postModalEl = document.getElementById('postModal');
                 const lightboxEl = document.getElementById('imageLightbox');
@@ -2916,7 +3214,9 @@
                 const creatorStudioModalEl = document.getElementById('creatorStudioModal');
                 const loginModalEl = document.getElementById('loginModal');
 
-                if (cmdkModalEl && !cmdkModalEl.classList.contains('opacity-0')) {
+                if (bookDrawerEl && !bookDrawerEl.classList.contains('opacity-0')) {
+                    closeBookDrawer();
+                } else if (cmdkModalEl && !cmdkModalEl.classList.contains('opacity-0')) {
                     closeCmdkModal();
                 } else if (lightboxEl && !lightboxEl.classList.contains('opacity-0')) {
                     closeImageLightbox();

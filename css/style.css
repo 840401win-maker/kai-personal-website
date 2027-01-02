@@ -44,11 +44,11 @@
 /* Closed dialogs keep their DOM state without rendering their contents.
    The existing opacity transition still controls the backdrop. */
 @supports (content-visibility: hidden) {
-    :is(#postModal, #aboutModal, #calcModal, #creatorStudioModal, #loginModal, #imageLightbox, #cmdkModal).opacity-0 {
+    :is(#postModal, #aboutModal, #calcModal, #creatorStudioModal, #loginModal, #imageLightbox, #cmdkModal, #bookDrawerModal).opacity-0 {
         content-visibility: hidden;
     }
 }
-:is(#postModal, #aboutModal, #calcModal, #creatorStudioModal, #loginModal, #imageLightbox, #cmdkModal).opacity-0 {
+:is(#postModal, #aboutModal, #calcModal, #creatorStudioModal, #loginModal, #imageLightbox, #cmdkModal, #bookDrawerModal).opacity-0 {
     visibility: hidden;
 }
 
@@ -245,6 +245,7 @@
     --t-slow: 400ms;
     --ease: cubic-bezier(.2, .7, .2, 1);
     --font-serif: "Noto Serif TC", "Songti TC", "Source Han Serif TC", "PMingLiU", serif;
+    --font-display-en: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
     --font-num: "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4970,3 +4971,847 @@ html.dark .bento-hero-trust {
 html.dark .load-more-btn {
     box-shadow: 0 4px 16px -6px rgba(0, 0, 0, .45);
 }
+
+/* =====================================================================
+   Kai 4.0 · Phase 1 — Collegiate Archival Library (Dark & Light Academia)
+   雙主題古典學院藏書庫 ＋ 立體燙金精裝書櫃 ＋ 扉頁與章節目錄抽屜
+   ===================================================================== */
+
+/* ---------- 1. Light Academia (溫暖羊皮紙書房) 覆寫 ---------- */
+:root {
+    --bg: #F3EDE0;
+    --surface: #FBF7EE;
+    --surface-sunk: #EAE1CE;
+    --line: rgba(124, 92, 46, .20);
+    --line-strong: rgba(124, 92, 46, .38);
+    --ink: #241E18;
+    --ink-2: #54493C;
+    --ink-3: #6C5F4F;
+    --blue: #1E3A54;
+    --blue-deep: #152A3E;
+    --blue-tint: rgba(30, 58, 84, .10);
+    --gold: #B88B4A;
+    --gold-text: #7D5A24;
+    --gold-tint: rgba(184, 139, 74, .14);
+    --banner-bg: #161411;
+    --banner-ink: #EAE0CC;
+    --nav-bg: rgba(243, 237, 224, .92);
+    --cat-nursing: #275445;
+    --cat-finance: #7D3B2E;
+    --cat-invest: #1E3A54;
+}
+
+/* ---------- 2. Dark Academia (古典深韻夜光館) 覆寫 ---------- */
+html.dark {
+    color-scheme: dark;
+    --bg: #0F0E0B;
+    --surface: #171511;
+    --surface-sunk: #211E18;
+    --line: rgba(212, 175, 106, .18);
+    --line-strong: rgba(212, 175, 106, .36);
+    --ink: #EFE7D8;
+    --ink-2: #C4B9A6;
+    --ink-3: #9E9382;
+    --blue: #89B4D8;
+    --blue-deep: #1E3A54;
+    --blue-tint: rgba(137, 180, 216, .14);
+    --gold: #D4AF6A;
+    --gold-text: #E5C381;
+    --gold-tint: rgba(212, 175, 106, .14);
+    --on-blue: #F5EFE4;
+    --on-gold: #17130E;
+    --banner-bg: #090806;
+    --banner-ink: #DFD5C2;
+    --nav-bg: rgba(15, 14, 11, .90);
+    --cat-nursing: #7FC4A7;
+    --cat-finance: #DF9E76;
+    --cat-invest: #89B4D8;
+}
+
+/* ---------- 3. 羊皮紙微紋理與微暖燭光環境光暈 ---------- */
+body {
+    position: relative;
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(ellipse 90% 42% at 50% -4%, rgba(184, 139, 74, .11), transparent 68%),
+        radial-gradient(ellipse 70% 50% at 88% 24%, rgba(39, 84, 69, .05), transparent 65%);
+}
+html.dark body {
+    background-color: #0F0E0B;
+    background-image:
+        radial-gradient(ellipse 85% 42% at 50% -6%, rgba(206, 162, 88, .15), transparent 68%),
+        radial-gradient(ellipse 65% 45% at 12% 38%, rgba(39, 84, 69, .09), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 92% 72%, rgba(125, 59, 46, .08), transparent 65%);
+}
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: .034;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+html.dark body::before { opacity: .048; }
+body > * { position: relative; z-index: 1; }
+body > .trust-banner { z-index: 45; }
+body > .site-nav { z-index: 40; }
+body > #postModal,
+body > #aboutModal,
+body > #calcModal,
+body > #cmdkModal,
+body > #bookDrawerModal,
+body > #imageLightbox,
+body > #toastContainer { z-index: 50; }
+body > #imageLightbox { z-index: 60; }
+
+/* ---------- 4. 藏書票 Hero 匾額與古銅四角雕飾 ---------- */
+#profileHeaderCard {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    box-shadow:
+        0 1px 0 rgba(212, 175, 106, .16) inset,
+        0 18px 42px -22px rgba(24, 18, 10, .28);
+}
+@media (min-width: 768px) {
+    #profileHeaderCard {
+        border-radius: 1rem;
+        padding: 2rem 2.5rem 2.125rem;
+    }
+    #profileHeaderCard::after {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        border: 1px solid var(--line);
+        border-radius: .7rem;
+        pointer-events: none;
+    }
+}
+@media (max-width: 767px) {
+    #profileHeaderCard {
+        background: var(--surface);
+        border-radius: .875rem;
+        padding: 1.125rem 1.125rem 1.25rem;
+    }
+}
+.hero-exlibris {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1.125rem;
+    color: var(--gold-text);
+}
+.exlibris-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+}
+.exlibris-stamp {
+    font-family: var(--font-display-en);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .24em;
+    white-space: nowrap;
+    opacity: .92;
+}
+@media (max-width: 480px) {
+    .exlibris-stamp { font-size: .62rem; letter-spacing: .16em; }
+}
+
+.arch-corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--gold);
+    opacity: .68;
+    pointer-events: none;
+    z-index: 2;
+}
+.arch-corner--tl { top: 10px; left: 10px; border-top: 1.5px solid; border-left: 1.5px solid; }
+.arch-corner--tr { top: 10px; right: 10px; border-top: 1.5px solid; border-right: 1.5px solid; }
+.arch-corner--bl { bottom: 10px; left: 10px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+.arch-corner--br { bottom: 10px; right: 10px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+@media (max-width: 639px) {
+    .arch-corner { width: 10px; height: 10px; }
+    .arch-corner--tl { top: 6px; left: 6px; }
+    .arch-corner--tr { top: 6px; right: 6px; }
+    .arch-corner--bl { bottom: 6px; left: 6px; }
+    .arch-corner--br { bottom: 6px; right: 6px; }
+}
+
+/* ---------- 5. 火漆蠟印精選徽章與卡片封面優化 ---------- */
+.badge-featured,
+html.dark .badge-featured {
+    background: linear-gradient(135deg, #7A2326 0%, #561519 100%);
+    color: #F6E6C6;
+    border: 1px solid rgba(212, 175, 106, .65);
+    box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 232, 190, .25);
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+.badge-featured .ico { color: #E8C987; }
+
+.post-card-media {
+    height: 13.75rem !important; /* 220px：較原 192px 多 28px，大幅減少 IG 封面文字裁切 */
+}
+html.dark .post-card-media img {
+    filter: brightness(.91) contrast(1.03) saturate(.96);
+    transition: transform .5s var(--ease), filter .25s var(--ease);
+}
+html.dark .post-card:hover .post-card-media img {
+    filter: brightness(.98) contrast(1.02) saturate(.99);
+}
+.post-card {
+    border-color: var(--line);
+}
+.post-card:hover {
+    border-color: var(--gold);
+}
+
+/* ---------- 6. 古籍菱紋分隔線 ---------- */
+.archive-divider {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+    margin: 1.5rem 0 1.25rem;
+    opacity: .85;
+}
+.archive-divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+}
+.archive-divider-diamond {
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--line-strong);
+    flex-shrink: 0;
+}
+
+/* ---------- 7. 立體燙金精裝書櫃 (3D Hardcover Bookshelf) ---------- */
+.bookshelf-section {
+    margin-top: .25rem;
+    margin-bottom: .5rem;
+}
+.bookshelf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .4rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+.bookshelf-head-left { display: flex; flex-direction: column; gap: .15rem; }
+.bookshelf-kicker {
+    font-family: var(--font-display-en);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .2em;
+    color: var(--gold-text);
+}
+.bookshelf-title {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: .04em;
+}
+.bookshelf-title .ico { color: var(--gold-text); width: 1.15rem; height: 1.15rem; }
+.bookshelf-subtitle {
+    margin: 0;
+    font-size: .8rem;
+    color: var(--ink-3);
+}
+
+.bookshelf-stage {
+    position: relative;
+    perspective: 1200px;
+}
+.bookshelf-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem 1.35rem;
+    padding: .5rem .5rem 0;
+    position: relative;
+    z-index: 2;
+}
+@media (max-width: 980px) {
+    .bookshelf-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+}
+@media (max-width: 639px) {
+    .bookshelf-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 1rem;
+        padding: .5rem .25rem .35rem;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .bookshelf-grid::-webkit-scrollbar { display: none; }
+    .book-slot {
+        flex: 0 0 12.75rem;
+        scroll-snap-align: start;
+    }
+}
+
+.book-slot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.book-card {
+    --b-bg-1: #1E4438;
+    --b-bg-2: #112A22;
+    --b-spine: #0C1E18;
+    --b-foil: #DEC080;
+    position: relative;
+    width: 100%;
+    max-width: 14.5rem;
+    aspect-ratio: 3 / 4.05;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transform-origin: left center;
+    transition: transform .34s cubic-bezier(.22, .85, .32, 1), filter .34s var(--ease);
+    filter: drop-shadow(0 16px 20px rgba(0, 0, 0, .34));
+    text-align: left;
+}
+.book-card[data-book-theme="emerald"]  { --b-bg-1: #214B3D; --b-bg-2: #112921; --b-spine: #0B1D17; --b-foil: #E2C483; }
+.book-card[data-book-theme="burgundy"] { --b-bg-1: #6A252C; --b-bg-2: #3C1217; --b-spine: #290B0E; --b-foil: #E9C789; }
+.book-card[data-book-theme="navy"]     { --b-bg-1: #1E3A54; --b-bg-2: #102133; --b-spine: #0A1622; --b-foil: #E0C58A; }
+.book-card[data-book-theme="obsidian"] { --b-bg-1: #2A2520; --b-bg-2: #15120F; --b-spine: #0C0A08; --b-foil: #E6C782; }
+
+.book-card:hover,
+.book-card:focus-visible {
+    transform: translateY(-10px) rotateY(-8deg) rotateX(2deg);
+    filter: drop-shadow(10px 24px 28px rgba(0, 0, 0, .46));
+    outline: none;
+}
+.book-card:focus-visible .book-frame {
+    box-shadow: 0 0 0 2px var(--b-foil);
+}
+@media (prefers-reduced-motion: reduce) {
+    .book-card:hover, .book-card:focus-visible { transform: translateY(-3px); }
+}
+
+/* 右側奶油紙頁厚度 */
+.book-pages {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    right: -7px;
+    width: 11px;
+    border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(
+        90deg,
+        #EAE0CC 0px,
+        #EAE0CC 1px,
+        #CBBFA7 2px,
+        #F2E9D7 3px
+    );
+    border-top: 1px solid #9D8F76;
+    border-bottom: 1px solid #8A7C63;
+    border-right: 1px solid #8A7C63;
+    transform: translateZ(-2px);
+    box-shadow: inset -2px 0 4px rgba(0, 0, 0, .18);
+}
+
+.book-cover {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px 8px 8px 4px;
+    overflow: hidden;
+    background: linear-gradient(150deg, var(--b-bg-1) 0%, var(--b-bg-2) 100%);
+    border: 1px solid rgba(226, 196, 131, .34);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 240, 200, .18),
+        inset 0 -8px 18px rgba(0, 0, 0, .28);
+}
+/* 燙金斜光掃過效果 */
+.book-cover::after {
+    content: "";
+    position: absolute;
+    inset: -30% -60%;
+    background: linear-gradient(
+        115deg,
+        transparent 38%,
+        rgba(244, 218, 158, .18) 49%,
+        rgba(255, 244, 212, .26) 51%,
+        transparent 62%
+    );
+    transform: translateX(-60%);
+    transition: transform .65s var(--ease);
+    pointer-events: none;
+}
+.book-card:hover .book-cover::after {
+    transform: translateX(55%);
+}
+
+/* 左側精裝書背與壓紋線 */
+.book-spine {
+    width: 16%;
+    min-width: 1.55rem;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, var(--b-spine) 0%, rgba(255, 255, 255, .07) 42%, var(--b-spine) 100%);
+    border-right: 1px solid rgba(0, 0, 0, .42);
+    box-shadow: 2px 0 6px rgba(0, 0, 0, .32);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: .9rem 0;
+    color: var(--b-foil);
+}
+.book-spine-band {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--b-foil), transparent);
+    opacity: .68;
+}
+.book-spine-roman {
+    font-family: var(--font-display-en);
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    opacity: .9;
+}
+
+/* 封面正區 */
+.book-face {
+    flex: 1;
+    min-width: 0;
+    padding: .6rem;
+    display: flex;
+}
+.book-frame {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid rgba(226, 196, 131, .42);
+    border-radius: 3px;
+    padding: .65rem .6rem .55rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: .35rem;
+    background: radial-gradient(circle at 50% 24%, rgba(255, 236, 190, .06), transparent 62%);
+    box-shadow: inset 0 0 0 2px transparent, inset 0 0 0 3px rgba(226, 196, 131, .14);
+}
+.book-vol {
+    font-family: var(--font-display-en);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    color: var(--b-foil);
+}
+.book-window {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 2px 2px 12px 12px;
+    overflow: hidden;
+    border: 1px solid rgba(226, 196, 131, .45);
+    background: rgba(0, 0, 0, .28);
+    position: relative;
+}
+.book-window img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    filter: sepia(.12) brightness(.94) contrast(1.04);
+    transition: transform .4s var(--ease);
+}
+.book-card:hover .book-window img { transform: scale(1.05); }
+.book-title {
+    font-family: var(--font-serif);
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.32;
+    color: #F6EFE2;
+    letter-spacing: .01em;
+    margin-top: .18rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+.book-subtitle {
+    font-family: var(--font-display-en);
+    font-size: .64rem;
+    font-style: italic;
+    color: rgba(235, 214, 172, .82);
+    letter-spacing: .04em;
+    line-height: 1.2;
+}
+.book-meta-row {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: .28rem;
+    padding-top: .25rem;
+}
+.book-progress-track {
+    width: 100%;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    overflow: hidden;
+}
+.book-progress-fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--b-foil), #F7E1AC);
+    border-radius: 999px;
+    transition: width .4s var(--ease);
+}
+.book-count {
+    font-size: .65rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: rgba(240, 224, 188, .88);
+}
+
+/* 胡桃木＋古銅飾條書架底座 */
+.bookshelf-plank {
+    position: relative;
+    z-index: 1;
+    height: 16px;
+    margin-top: -2px;
+    border-radius: 2px 2px 6px 6px;
+    background: linear-gradient(180deg, #5A3D28 0%, #3A2517 48%, #22140B 100%);
+    border-top: 1px solid rgba(226, 196, 131, .42);
+    box-shadow:
+        0 14px 28px -8px rgba(0, 0, 0, .48),
+        inset 0 2px 3px rgba(255, 228, 175, .14);
+}
+.bookshelf-plank::after {
+    content: "";
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    bottom: 3px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 106, .35), transparent);
+}
+@media (max-width: 980px) {
+    .bookshelf-plank { display: none; }
+}
+
+/* ---------- 8. 書籍扉頁與章節目錄抽屜 (#bookDrawerModal) ---------- */
+.book-drawer-overlay {
+    background: rgba(10, 9, 7, .74);
+    backdrop-filter: blur(10px);
+    padding: 1rem;
+}
+.book-drawer-dialog {
+    width: 100%;
+    max-width: 58rem;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 32px 80px -16px rgba(0, 0, 0, .65);
+    overflow: hidden;
+}
+.book-drawer-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    flex-shrink: 0;
+}
+.book-drawer-vol {
+    font-family: var(--font-display-en);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    color: var(--gold-text);
+}
+.book-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    min-height: 36px;
+    padding: .25rem .75rem;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.book-drawer-close:hover { color: var(--ink); border-color: var(--gold); }
+.book-drawer-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}
+.book-drawer-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+}
+.book-drawer-spread > * { min-width: 0; }
+@media (min-width: 780px) {
+    .book-drawer-spread {
+        grid-template-columns: 19.5rem minmax(0, 1fr);
+        min-height: 100%;
+    }
+}
+
+.book-drawer-flyleaf {
+    padding: 1.35rem 1.25rem;
+    min-width: 0;
+    background: linear-gradient(180deg, var(--surface-sunk) 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+@media (min-width: 780px) {
+    .book-drawer-flyleaf {
+        border-bottom: 0;
+        border-right: 1px solid var(--line);
+    }
+}
+.book-flyleaf-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .42);
+}
+.book-flyleaf-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.book-flyleaf-vol {
+    position: absolute;
+    bottom: .5rem;
+    right: .5rem;
+    padding: .18rem .55rem;
+    border-radius: 4px;
+    background: rgba(15, 14, 11, .84);
+    border: 1px solid rgba(212, 175, 106, .55);
+    color: #E5C381;
+    font-family: var(--font-display-en);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+}
+.book-flyleaf-kicker {
+    font-family: var(--font-display-en);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    color: var(--gold-text);
+}
+.book-flyleaf-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+}
+.book-flyleaf-preface {
+    margin: 0;
+    font-size: .8125rem;
+    line-height: 1.65;
+    color: var(--ink-2);
+}
+.book-flyleaf-progress {
+    margin-top: .25rem;
+    padding: .7rem .8rem;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+.book-flyleaf-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: .4rem;
+}
+.book-flyleaf-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-sunk);
+    overflow: hidden;
+}
+.book-flyleaf-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-text));
+}
+.book-flyleaf-actions {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin-top: .25rem;
+}
+.book-cta-primary,
+.book-cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    min-height: 42px;
+    padding: .5rem .9rem;
+    border-radius: var(--r-pill);
+    font-size: .8125rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.book-cta-primary {
+    background: var(--gold-text);
+    color: var(--on-gold);
+    border: 1px solid var(--gold);
+}
+.book-cta-primary:hover { transform: translateY(-1px); }
+.book-cta-secondary {
+    background: transparent;
+    color: var(--ink-2);
+    border: 1px solid var(--line-strong);
+}
+.book-cta-secondary:hover { color: var(--ink); border-color: var(--gold); }
+
+.book-drawer-toc {
+    padding: 1.35rem 1.25rem 1.75rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+.book-drawer-toc * { min-width: 0; }
+.book-toc-banner {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-bottom: .6rem;
+    border-bottom: 1px solid var(--line-strong);
+}
+.book-toc-label {
+    font-family: var(--font-display-en);
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .22em;
+    color: var(--gold-text);
+}
+.book-toc-total { font-size: .72rem; color: var(--ink-3); }
+.book-chapter-group { display: flex; flex-direction: column; gap: .45rem; }
+.book-chapter-head {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+}
+.book-chapter-code {
+    font-family: var(--font-display-en);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--gold-text);
+    flex-shrink: 0;
+}
+.book-chapter-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--ink);
+    flex: 1;
+}
+.book-chapter-count { font-size: .7rem; color: var(--ink-3); flex-shrink: 0; }
+.book-chapter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    min-width: 0;
+}
+.book-chapter-list li { min-width: 0; }
+.book-entry {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .55rem .65rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--bg);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.book-entry:hover {
+    border-color: var(--gold);
+    background: var(--surface-sunk);
+    transform: translateX(2px);
+}
+.book-entry-num {
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--gold-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.book-entry.is-read .book-entry-num {
+    background: var(--gold-text);
+    color: var(--on-gold);
+    border-color: var(--gold-text);
+}
+.book-entry-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .12rem; }
+.book-entry-title {
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.book-entry-meta { font-size: .68rem; color: var(--ink-3); }
+.book-entry-arrow { color: var(--ink-3); width: .95rem; height: .95rem; flex-shrink: 0; }
+.book-entry:hover .book-entry-arrow { color: var(--gold-text); }

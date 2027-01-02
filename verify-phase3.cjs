@@ -128,6 +128,10 @@ check('homepage removes bottom media-badge overlay from card cover & adds pagina
 check('dynamic top-8 subtags, 2027 footer copyright & Command-K modal are wired', html.includes('function computeDynamicSubTags') && firestoreRead.includes('renderSubTags') && html.includes('id="cmdkModal"') && html.includes('function openCmdkModal') && html.includes('<span id="adminTrigger" class="admin-trigger num">2027</span>') && css.includes('.cmdk-dialog'));
 check('night-shift warm charcoal dark mode toggle is unhidden & styled', html.includes('function toggleTheme') && !html.includes('id="themeToggle" aria-label="切換深淺模式" class="nav-icon-btn hidden"') && !css.includes('#themeToggle { display: none !important; }') && css.includes('html.dark'));
 
+// v4.0 Phase 1 (Collegiate Archive Library & 3D Bookshelf) Checks
+check('v4.0 Phase 1 loads Cormorant Garamond, defaults to Dark Academia & renders Ex Libris header', html.includes('Cormorant+Garamond') && html.includes('<html lang="zh-TW" class="scroll-smooth dark">') && html.includes('EX LIBRIS') && css.includes('--font-display-en') && css.includes('.arch-corner'));
+check('v4.0 Phase 1 mounts 3D hardcover bookshelf & book chapter drawer modal', html.includes('id="bookshelfSection"') && html.includes('id="bookshelfGrid"') && html.includes('id="bookDrawerModal"') && html.includes('ARCHIVE_BOOKS') && html.includes('function openBookDrawer') && css.includes('.bookshelf-plank') && css.includes('.book-card') && css.includes('.book-drawer-dialog'));
+
 const grandTotal = totalUnitChecksPassed + phase3ChecksPassed;
 console.log(`\n=== DYNAMIC TEST SUMMARY ===`);
 console.log(`Unit Test Checks Passed:   ${totalUnitChecksPassed} (reader: 16, gesture: 18, lifecycle: 7, browse/share: 22)`);
